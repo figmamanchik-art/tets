@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Первичные сети и направляющие системы — полный самоучитель</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#141d2e; --panel2:#1b2740; --text:#e6edf7; --muted:#93a4bd;
+    --accent:#38bdf8; --accent2:#a78bfa; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    --border:#2a3a55; --soft:#0f1728;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.65;font-size:16px}
+  header{position:sticky;top:0;z-index:100;background:rgba(11,18,32,.96);
+         border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+  .topbar{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:1.05rem}
+  .logo span{color:var(--accent)}
+  nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav.main a, nav.main button{color:var(--muted);text-decoration:none;padding:6px 10px;
+    border-radius:8px;font-size:.88rem;border:1px solid transparent;background:none;cursor:pointer;font-family:inherit}
+  nav.main a:hover, nav.main button:hover{color:var(--text);background:var(--panel);border-color:var(--border)}
+  .layout{display:grid;grid-template-columns:300px 1fr;max-width:1600px;margin:0 auto}
+  aside{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;
+        padding:14px 8px 60px;border-right:1px solid var(--border);background:#0d1526}
+  aside h3{font-size:.72rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:16px 10px 6px}
+  aside a{display:block;color:var(--muted);text-decoration:none;font-size:.84rem;
+          padding:5px 10px;border-radius:6px;border-left:3px solid transparent}
+  aside a:hover{color:var(--text);background:var(--panel)}
+  aside a.active{color:var(--accent);border-left-color:var(--accent);background:var(--panel)}
+  main{padding:22px 34px 140px;min-width:0;max-width:1150px}
+  .hero{background:linear-gradient(135deg,#16233b,#0b1220);border:1px solid var(--border);
+        border-radius:18px;padding:30px 34px;margin-bottom:28px}
+  .hero h1{margin:0 0 10px;font-size:1.75rem;line-height:1.25}
+  .hero p{color:var(--muted);margin:0 0 16px}
+  .hero .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#06202e;border:none;padding:11px 20px;border-radius:11px;
+       font-weight:800;cursor:pointer;font-size:.95rem;font-family:inherit}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .btn:hover{filter:brightness(1.1)}
+  .part-title{font-size:.78rem;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent);
+              margin:30px 0 10px;border-bottom:1px solid var(--border);padding-bottom:7px;font-weight:800}
+  section.topic{background:var(--panel);border:1px solid var(--border);border-radius:16px;
+                padding:24px 28px;margin:0 0 28px;scroll-margin-top:74px}
+  section.topic h2{margin:0 0 8px;font-size:1.32rem;line-height:1.3;
+                   border-bottom:1px solid var(--border);padding-bottom:12px}
+  .num{color:var(--accent);font-weight:800;margin-right:6px}
+  h3.sub{color:var(--accent2);font-size:1.06rem;margin:22px 0 8px}
+  h4{color:var(--warn);font-size:.95rem;margin:16px 0 5px}
+  p{margin:9px 0}
+  ul,ol{margin:9px 0;padding-left:24px}
+  li{margin:5px 0}
+  .simple{background:rgba(34,197,94,.09);border-left:4px solid var(--ok);
+          padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+  .simple b{color:#86efac}
+  .note{background:rgba(56,189,248,.08);border-left:4px solid var(--accent);
+        padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+  .warnbox{background:rgba(245,158,11,.09);border-left:4px solid var(--warn);
+           padding:12px 16px;border-radius:0 10px 10px 0;margin:12px 0}
+  .formula{background:#070d18;border:1px solid var(--border);border-radius:10px;
+           padding:11px 15px;margin:11px 0;font-family:ui-monospace,Consolas,monospace;
+           color:#bae6fd;overflow-x:auto;font-size:.95em}
+  code,.mono{font-family:ui-monospace,Consolas,monospace;background:#070d18;
+             padding:1px 6px;border-radius:5px;font-size:.9em;color:#7dd3fc}
+  figure{margin:18px 0;background:#070d18;border:1px solid var(--border);
+         border-radius:12px;padding:14px;text-align:center}
+  figure svg{max-width:100%;height:auto}
+  figcaption{color:var(--muted);font-size:.84rem;margin-top:8px;line-height:1.45}
+  table{width:100%;border-collapse:collapse;margin:13px 0;font-size:.9rem}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#070d18;color:var(--accent)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+  dl.terms{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;
+           background:#0d1526;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  dl.terms dt{font-weight:700;color:var(--accent);white-space:nowrap}
+  dl.terms dd{margin:0;color:var(--text)}
+  .exam{background:rgba(167,139,250,.09);border-left:4px solid var(--accent2);
+        padding:11px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:.93rem}
+  .exam b{color:#c4b5fd}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tag{display:inline-block;background:var(--panel2);color:var(--accent);
+       border:1px solid var(--border);border-radius:999px;padding:1px 10px;font-size:.76rem;margin:0 6px 6px 0}
+  @media(max-width:980px){
+    .layout{grid-template-columns:1fr}
+    aside{position:relative;height:auto;top:0;border-right:none;border-bottom:1px solid var(--border);
+          max-height:260px}
+    main{padding:16px}
+    .grid2{grid-template-columns:1fr}
+  }
+  .floating-test{position:fixed;right:22px;bottom:22px;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .small{font-size:.86rem;color:var(--muted)}
+  .kbd{font-size:.8rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="logo">Первичные сети и <span>направляющие системы</span></div>
+    <nav class="main">
+      <a href="#part1">Сети</a>
+      <a href="#part2">Кабели</a>
+      <a href="#part3">Электромагнетизм</a>
+      <a href="#part4">Оптика</a>
+      <a href="#part5">Влияния и защита</a>
+      <button onclick="openTest()">Открыть тест ↗</button>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="sidebar">
+    <h3>Темы курса</h3>
+    <a href="#q1">1. Местная первичная сеть</a>
+    <a href="#q2">2. Внутризоновая сеть</a>
+    <a href="#q3">3. Магистральная сеть</a>
+    <a href="#q4">4. Проводные линии передачи</a>
+    <a href="#q5">5. Симметричные кабели</a>
+    <a href="#q6">6. Коаксиальные кабели</a>
+    <a href="#q7">7. Оптические кабели</a>
+    <a href="#q8">8. Эффект близости</a>
+    <a href="#q9">9. Поверхностный эффект</a>
+    <a href="#q10">10. Поляризация диэлектрика</a>
+    <a href="#q11">11. Первичные параметры</a>
+    <a href="#q12">12. Вторичные параметры</a>
+    <a href="#q13">13. Типы волн в световоде</a>
+    <a href="#q14">14. Волокна, G.651/G.652</a>
+    <a href="#q15">15. Апертура и NA</a>
+    <a href="#q16">16. Критическая длина, V</a>
+    <a href="#q17">17. Типы волн в ОВ</a>
+    <a href="#q18">18. Затухание: рассеяние</a>
+    <a href="#q19">19. Затухание: поглощение</a>
+    <a href="#q20">20. Поглощение примесями</a>
+    <a href="#q21">21. График затухания, окна</a>
+    <a href="#q22">22. Межмодовая дисперсия</a>
+    <a href="#q23">23. Хроматическая дисперсия</a>
+    <a href="#q24">24. Поляризационная дисперсия</a>
+    <a href="#q25">25. Взаимные влияния</a>
+    <a href="#q26">26. Уменьшение влияний</a>
+    <a href="#q27">27. Опасные и мешающие влияния</a>
+    <a href="#q28">28. Коррозия и защита</a>
+    <h3>Проверка</h3>
+    <a href="#" onclick="openTest();return false;">Тест по 5 блокам ↗</a>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>Полный самоучитель: первичные сети и направляющие системы</h1>
+      <p>28 тем, каждая — с определением, объяснением «простыми словами», физическим смыслом, рисунками, формулами, глоссарием и разбором экзаменационных вопросов. Тест открывается в отдельном окне и содержит 61 вопрос с пояснениями.</p>
+      <div class="btnrow">
+        <button class="btn" onclick="openTest()">Пройти тест (61 вопрос) ↗</button>
+        <button class="btn ghost" onclick="document.getElementById('q1').scrollIntoView()">Начать с темы 1</button>
+      </div>
+    </div>
+
+    <!-- ================= ЧАСТЬ I ================= -->
+    <div class="part-title" id="part1">Часть I. Первичные сети связи</div>
+
+    <section class="topic" id="q1">
+      <h2><span class="num">1.</span> Определение и принцип построения местной первичной сети</h2>
+      <div class="simple"><b>Простыми словами:</b> представьте город. Есть центральная станция, районные узлы и станции в каждом районе. Абонентские линии идут от квартир к районным станциям, станции — к районным узлам, узлы — к центру. Это и есть местная первичная сеть: «городская» часть общей сети связи.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Первичная сеть (ПС)</b> — совокупность узловых станций, линий передачи и каналообразующей аппаратуры, которая обеспечивает организацию типовых каналов и трактов для всех вторичных сетей (телефонной, передачи данных, телевидения и др.). Иными словами, первичная сеть — это «фундамент», а вторичные сети — «услуги» поверх него.</p>
+      <p><b>Местная первичная сеть</b> — первичная сеть, обслуживающая город или сельский административный район. Она охватывает территорию в пределах населённого пункта (или группы населённых пунктов района) и обеспечивает подключение абонентов и выход на внутризоновую сеть.</p>
+
+      <h3 class="sub">Принцип построения</h3>
+      <ul>
+        <li><b>Радиально-узловой принцип.</b> Абонентские станции (АТС, концентраторы, выносные модули) подключаются к узлам; узлы связываются между собой. Радиальная структура экономична: не нужно тянуть отдельную линию от каждого абонента к центру.</li>
+        <li><b>Иерархия уровней.</b> Абонентские линии → распределительные (районные) узлы → центральный узел → выход на междугородную (внутризоновую) станцию. Каждый уровень решает свою задачу: доступ, концентрация, транзит.</li>
+        <li><b>Резервирование.</b> На верхних уровнях применяют кольцевые и радиально-кольцевые структуры: кольцо даёт два пути передачи и позволяет обойти повреждённый участок.</li>
+        <li><b>Среда передачи.</b> На абонентском доступе исторически медь (витая пара), на магистральных участках внутри города — ВОЛС; всё шире применяется PON (пассивная оптическая сеть) с доведением оптики до дома/квартиры.</li>
+        <li><b>Поэтапность развития.</b> Сеть наращивается модульно: добавляются новые станции, кольца, волоконные участки без перестройки всей сети.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="254" fill="#070d18" rx="12"/>
+          <circle cx="320" cy="70" r="28" fill="#38bdf8"/>
+          <text x="320" y="66" text-anchor="middle" fill="#06202e" font-size="11" font-weight="700">ЦУ</text>
+          <text x="320" y="80" text-anchor="middle" fill="#06202e" font-size="8">центральный</text>
+          <circle cx="150" cy="170" r="24" fill="#a78bfa"/>
+          <text x="150" y="174" text-anchor="middle" fill="#1e1b4b" font-size="10" font-weight="700">РУ1</text>
+          <circle cx="490" cy="170" r="24" fill="#a78bfa"/>
+          <text x="490" y="174" text-anchor="middle" fill="#1e1b4b" font-size="10" font-weight="700">РУ2</text>
+          <circle cx="75" cy="230" r="15" fill="#22c55e"/><text x="75" y="234" text-anchor="middle" fill="#052e16" font-size="8">АТС</text>
+          <circle cx="215" cy="230" r="15" fill="#22c55e"/><text x="215" y="234" text-anchor="middle" fill="#052e16" font-size="8">АТС</text>
+          <circle cx="425" cy="230" r="15" fill="#22c55e"/><text x="425" y="234" text-anchor="middle" fill="#052e16" font-size="8">АТС</text>
+          <circle cx="565" cy="230" r="15" fill="#22c55e"/><text x="565" y="234" text-anchor="middle" fill="#052e16" font-size="8">АТС</text>
+          <line x1="320" y1="98" x2="150" y2="148" stroke="#5b7194" stroke-width="3"/>
+          <line x1="320" y1="98" x2="490" y2="148" stroke="#5b7194" stroke-width="3"/>
+          <line x1="150" y1="194" x2="75" y2="216" stroke="#5b7194" stroke-width="2"/>
+          <line x1="150" y1="194" x2="215" y2="216" stroke="#5b7194" stroke-width="2"/>
+          <line x1="490" y1="194" x2="425" y2="216" stroke="#5b7194" stroke-width="2"/>
+          <line x1="490" y1="194" x2="565" y2="216" stroke="#5b7194" stroke-width="2"/>
+        </svg>
+        <figcaption>Рис. 1. Радиально-узловая структура местной сети: ЦУ — центральный узел, РУ — районные узлы, АТС — абонентские станции.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Узел связи</dt><dd>Пункт, где сходятся линии и установлена аппаратура коммутации/каналообразования.</dd>
+        <dt>АТС</dt><dd>Автоматическая телефонная станция — коммутатор абонентских линий.</dd>
+        <dt>Концентратор</dt><dd>Устройство, объединяющее абонентские линии перед передачей к узлу.</dd>
+        <dt>Абонентская линия</dt><dd>Линия от абонента до станции (обычно витая пара).</dd>
+        <dt>Транзит</dt><dd>Передача трафика через узел без выхода к абоненту.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> дайте определение первичной сети; объясните радиально-узловой принцип; назовите уровни иерархии; почему применяют кольца; чем местная сеть отличается от зоновой и магистральной.</div>
+    </section>
+
+    <section class="topic" id="q2">
+      <h2><span class="num">2.</span> Определение и принцип построения внутризоновой первичной сети</h2>
+      <div class="simple"><b>Простыми словами:</b> это «областная» сеть. Она соединяет городские и районные сети внутри одной области (края, республики) и даёт им выход на магистраль. По сути — региональный транспортный уровень.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Внутризоновая первичная сеть</b> — первичная сеть, охватывающая территорию одной зоны (обычно области, края, республики без областного деления). Она связывает местные первичные сети между собой и обеспечивает их выход на магистральную первичную сеть.</p>
+
+      <h3 class="sub">Принцип построения</h3>
+      <ul>
+        <li><b>Зоновый узел</b> — в административном центре зоны; <b>местные узлы</b> — в городах и районных центрах.</li>
+        <li><b>Радиально-кольцевая топология:</b> кольца вокруг центра зоны плюс радиальные выносы к удалённым районам. Кольцо обеспечивает резервирование, радиальные лучи — охват территории.</li>
+        <li><b>Цифровые системы передачи:</b> SDH (STM-4/16), OTN; на междугородных участках — ВОЛС. Радиорелейные линии (РРЛ) используются как резерв или для труднодоступных районов.</li>
+        <li><b>Транзитная функция:</b> зоновая сеть пропускает трафик между местными сетями и к магистрали, поэтому к ней предъявляются повышенные требования по надёжности и пропускной способности.</li>
+        <li><b>Единая синхронизация и управление</b> в пределах зоны.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="234" fill="#070d18" rx="12"/>
+          <circle cx="320" cy="125" r="30" fill="#38bdf8"/>
+          <text x="320" y="121" text-anchor="middle" fill="#06202e" font-size="10" font-weight="700">ЗУ</text>
+          <text x="320" y="135" text-anchor="middle" fill="#06202e" font-size="8">зоновый узел</text>
+          <ellipse cx="320" cy="125" rx="195" ry="80" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="7 5"/>
+          <circle cx="155" cy="78" r="17" fill="#22c55e"/><text x="155" y="82" text-anchor="middle" fill="#052e16" font-size="8">МУ</text>
+          <circle cx="485" cy="78" r="17" fill="#22c55e"/><text x="485" y="82" text-anchor="middle" fill="#052e16" font-size="8">МУ</text>
+          <circle cx="155" cy="172" r="17" fill="#22c55e"/><text x="155" y="176" text-anchor="middle" fill="#052e16" font-size="8">МУ</text>
+          <circle cx="485" cy="172" r="17" fill="#22c55e"/><text x="485" y="176" text-anchor="middle" fill="#052e16" font-size="8">МУ</text>
+          <line x1="320" y1="125" x2="168" y2="86" stroke="#5b7194" stroke-width="2"/>
+          <line x1="320" y1="125" x2="472" y2="86" stroke="#5b7194" stroke-width="2"/>
+          <line x1="320" y1="125" x2="168" y2="164" stroke="#5b7194" stroke-width="2"/>
+          <line x1="320" y1="125" x2="472" y2="164" stroke="#5b7194" stroke-width="2"/>
+        </svg>
+        <figcaption>Рис. 2. Внутризоновая сеть: зоновый узел (ЗУ) и местные узлы (МУ), связанные радиально-кольцевой структурой.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Зона</dt><dd>Административно-территориальная единица (область, край, республика).</dd>
+        <dt>Зоновый узел</dt><dd>Узел в центре зоны, транзитный для местных сетей.</dd>
+        <dt>Местный узел</dt><dd>Узел городской/районной сети, подключающийся к зоновому.</dd>
+        <dt>SDH</dt><dd>Синхронная цифровая иерархия — технология транспортных сетей.</dd>
+        <dt>РРЛ</dt><dd>Радиорелейная линия — радиоканал «точка-точка» через цепочку ретрансляторов.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> масштаб внутризоновой сети; чем она отличается от местной и магистральной; почему радиально-кольцевая топология; какие технологии применяются.</div>
+    </section>
+
+    <section class="topic" id="q3">
+      <h2><span class="num">3.</span> Определение и принцип построения магистральной первичной сети</h2>
+      <div class="simple"><b>Простыми словами:</b> это «федеральные трассы» связи. Крупные города соединены мощными оптическими линиями, обычно в кольца, чтобы при обрыве трафик пошёл в обход. Магистраль — верхний уровень иерархии.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Магистральная первичная сеть</b> — верхний уровень первичной сети страны; объединяет внутризоновые сети регионов, обеспечивает транзит трафика между ними и выход на международные сети.</p>
+
+      <h3 class="sub">Принцип построения</h3>
+      <ul>
+        <li><b>Узловые станции</b> в крупных городах, соединённые магистральными ВОЛС.</li>
+        <li><b>Топология:</b> кольца и двойные кольца, реже — ячеистая (mesh) с резервными трассами. Кольцо позволяет защитить трафик за десятки миллисекунд.</li>
+        <li><b>Высокая пропускная способность:</b> SDH STM-16/64, DWDM (спектральное уплотнение), OTN. Одно волокно несёт десятки терабит.</li>
+        <li><b>Резервирование:</b> защитные кольца, обходные трассы, резервные каналы, двойные маршруты.</li>
+        <li><b>Единая система тактовой синхронизации и управления</b> (NMS) для всей сети.</li>
+        <li><b>Среда:</b> практически исключительно оптический кабель; медь и радиорелейные линии — только как локальный резерв.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="214" fill="#070d18" rx="12"/>
+          <circle cx="90" cy="70" r="19" fill="#38bdf8"/><text x="90" y="74" text-anchor="middle" fill="#06202e" font-size="8">М1</text>
+          <circle cx="310" cy="45" r="19" fill="#38bdf8"/><text x="310" y="49" text-anchor="middle" fill="#06202e" font-size="8">М2</text>
+          <circle cx="530" cy="80" r="19" fill="#38bdf8"/><text x="530" y="84" text-anchor="middle" fill="#06202e" font-size="8">М3</text>
+          <circle cx="155" cy="175" r="19" fill="#38bdf8"/><text x="155" y="179" text-anchor="middle" fill="#06202e" font-size="8">М4</text>
+          <circle cx="390" cy="180" r="19" fill="#38bdf8"/><text x="390" y="184" text-anchor="middle" fill="#06202e" font-size="8">М5</text>
+          <circle cx="555" cy="180" r="19" fill="#38bdf8"/><text x="555" y="184" text-anchor="middle" fill="#06202e" font-size="8">М6</text>
+          <polyline points="90,70 310,45 530,80 555,180 390,180 155,175 90,70" fill="none" stroke="#a78bfa" stroke-width="3"/>
+          <line x1="310" y1="45" x2="390" y2="180" stroke="#5b7194" stroke-width="2" stroke-dasharray="5 4"/>
+          <line x1="155" y1="175" x2="390" y2="180" stroke="#5b7194" stroke-width="2" stroke-dasharray="5 4"/>
+        </svg>
+        <figcaption>Рис. 3. Магистральная сеть: кольцевая топология с резервными связями (пунктир) между узлами М1–М6.</figcaption>
+      </figure>
+
+      <table>
+        <tr><th>Уровень</th><th>Масштаб</th><th>Топология</th><th>Среда</th><th>Типовые технологии</th></tr>
+        <tr><td>Местная</td><td>Город/район</td><td>Радиально-узловая, кольцевая</td><td>Медь + ВОЛС</td><td>PDH/SDH, PON, xDSL</td></tr>
+        <tr><td>Внутризоновая</td><td>Область/край</td><td>Радиально-кольцевая</td><td>ВОЛС, РРЛ</td><td>SDH, OTN</td></tr>
+        <tr><td>Магистральная</td><td>Страна/регионы</td><td>Кольца, двойные кольца</td><td>ВОЛС</td><td>DWDM, OTN, SDH</td></tr>
+      </table>
+
+      <dl class="terms">
+        <dt>DWDM</dt><dd>Плотное спектральное уплотнение — много длин волн в одном волокне.</dd>
+        <dt>OTN</dt><dd>Оптическая транспортная сеть — «контейнеры» для прозрачной передачи клиентских сигналов.</dd>
+        <dt>STM-64</dt><dd>Уровень SDH со скоростью ≈10 Гбит/с.</dd>
+        <dt>Защитное кольцо</dt><dd>Резервный путь, автоматически включаемый при обрыве.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> место магистральной сети в иерархии; почему кольца; какие технологии; как обеспечивается надёжность.</div>
+    </section>
+
+    <!-- ================= ЧАСТЬ II ================= -->
+    <div class="part-title" id="part2">Часть II. Проводные линии и кабели связи</div>
+
+    <section class="topic" id="q4">
+      <h2><span class="num">4.</span> Классификация проводных линий передачи, достоинства и недостатки, область применения</h2>
+      <div class="simple"><b>Простыми словами:</b> проводная линия — это «провод», по которому идёт сигнал. Бывают воздушные (провода на столбах) и кабельные (провода в общей оболочке). У меди есть плюсы — дёшево и просто, и минусы — с ростом частоты сигнал затухает всё сильнее.</div>
+
+      <h3 class="sub">Определение и классификация</h3>
+      <p><b>Проводные линии передачи</b> — направляющие системы, в которых сигнал распространяется по металлическим проводникам (медь, алюминий). Классифицируют:</p>
+      <ul>
+        <li><b>По конструкции:</b> воздушные линии (ВЛ) — провода на опорах; кабельные линии — проводники в герметичной оболочке; также выделяют оптические (диэлектрические) линии как отдельный класс.</li>
+        <li><b>По назначению:</b> абонентские, соединительные (между станциями), магистральные, зоновые, станционные.</li>
+        <li><b>По спектру:</b> низкочастотные (до сотен кГц) и высокочастотные (симметричные ВЧ-кабели, коаксиальные).</li>
+        <li><b>По изоляции:</b> воздушно-бумажная, полиэтиленовая, ПВХ, фторопластовая.</li>
+        <li><b>По защите:</b> небронированные, бронированные, с гидрофобным заполнением.</li>
+      </ul>
+
+      <div class="grid2">
+        <div>
+          <h4>Достоинства</h4>
+          <ul>
+            <li>Простота и отработанность технологии.</li>
+            <li>Низкая стоимость абонентского доступа.</li>
+            <li>Возможность передавать питание по тем же проводам.</li>
+            <li>Ремонтопригодность, доступность компонентов.</li>
+            <li>Хорошая совместимость с существующей инфраструктурой.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Недостатки</h4>
+          <ul>
+            <li>Рост затухания с частотой (скин-эффект, эффект близости, диэлектрические потери) — ограничение полосы.</li>
+            <li>Подверженность помехам и взаимным влияниям.</li>
+            <li>Большое сечение и материалоёмкость.</li>
+            <li>Коррозия, зависимость от влаги и грунта.</li>
+            <li>Сложность обеспечения большой дальности без регенераторов.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub">Область применения</h3>
+      <p>Абонентские линии телефонной сети, соединительные линии внутри узлов и между станциями, линии доступа xDSL, технологические и ведомственные сети, резервные каналы, системы питания и сигнализации. На магистралях и зоновых участках медь практически вытеснена оптикой.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <line x1="40" y1="55" x2="185" y2="55" stroke="#93a4bd" stroke-width="3"/>
+          <line x1="40" y1="95" x2="185" y2="95" stroke="#93a4bd" stroke-width="3"/>
+          <line x1="62" y1="32" x2="62" y2="125" stroke="#5b7194" stroke-width="3"/>
+          <line x1="163" y1="32" x2="163" y2="125" stroke="#5b7194" stroke-width="3"/>
+          <text x="112" y="155" text-anchor="middle" fill="#93a4bd" font-size="11">Воздушная линия</text>
+          <rect x="255" y="58" width="145" height="42" rx="8" fill="#141d2e" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="285" cy="79" r="10" fill="#f59e0b"/><circle cx="325" cy="79" r="10" fill="#f59e0b"/>
+          <circle cx="365" cy="79" r="10" fill="#f59e0b"/>
+          <text x="327" y="155" text-anchor="middle" fill="#93a4bd" font-size="11">Кабельная линия</text>
+          <rect x="455" y="58" width="140" height="42" rx="8" fill="#141d2e" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="525" cy="79" r="14" fill="none" stroke="#a78bfa" stroke-width="3"/>
+          <circle cx="525" cy="79" r="5" fill="#a78bfa"/>
+          <text x="525" y="155" text-anchor="middle" fill="#93a4bd" font-size="11">Оптическая линия</text>
+        </svg>
+        <figcaption>Рис. 4. Три класса направляющих линий: воздушная, кабельная медная, оптическая.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>ВЛ</dt><dd>Воздушная линия — провода, подвешенные на опорах.</dd>
+        <dt>Направляющая система</dt><dd>Среда, задающая путь распространения электромагнитной волны.</dd>
+        <dt>Абонентская линия</dt><dd>Линия от абонента до станции.</dd>
+        <dt>xDSL</dt><dd>Семейство технологий передачи данных по медной витой паре.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> классификация проводных линий; достоинства и недостатки; почему медь ограничена по частоте; где медь ещё применяется.</div>
+    </section>
+
+    <section class="topic" id="q5">
+      <h2><span class="num">5.</span> Определение и классификация кабелей связи. Конструкция и маркировка симметричных кабелей</h2>
+      <div class="simple"><b>Простыми словами:</b> симметричный кабель — это набор одинаковых изолированных проводников, собранных в пары. Два провода пары «равноправны», поэтому помехи на них наводятся одинаково и компенсируются. Пары скручивают, чтобы уменьшить влияние между ними.</div>
+
+      <h3 class="sub">Определение и классификация кабелей связи</h3>
+      <p><b>Кабель связи</b> — герметизированная конструкция из изолированных проводников (или оптических волокон), объединённых общей оболочкой и защитными покровами, предназначенная для передачи сигналов.</p>
+      <ul>
+        <li><b>По среде передачи:</b> симметричные, коаксиальные, оптические.</li>
+        <li><b>По назначению:</b> магистральные, зоновые, местные, абонентские, станционные.</li>
+        <li><b>По изоляции:</b> воздушно-бумажная, полиэтиленовая, ПВХ, фторопластовая.</li>
+        <li><b>По оболочке:</b> свинцовая, алюминиевая, пластмассовая, стальная.</li>
+        <li><b>По защите:</b> бронированные, с гидрофобным заполнением, с защитным шлангом.</li>
+      </ul>
+
+      <h3 class="sub">Конструкция симметричного кабеля</h3>
+      <p>Два одинаковых изолированных проводника образуют <b>симметричную пару</b>. Пары скручиваются с разным шагом (это снижает взаимные влияния), объединяются в группы/пучки. Снаружи — поясная изоляция, экран (для защиты от помех), оболочка и броня.</p>
+      <ol>
+        <li>Медная жила (0,32–0,9 мм).</li>
+        <li>Изоляция жилы (полиэтилен, бумага, ПВХ).</li>
+        <li>Скрутка в пары, затем в группы.</li>
+        <li>Поясная изоляция и экран.</li>
+        <li>Оболочка (ПЭ, ПВХ, свинец, алюминий).</li>
+        <li>Броня и наружный покров (при необходимости).</li>
+      </ol>
+
+      <figure>
+        <svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="234" fill="#070d18" rx="12"/>
+          <circle cx="175" cy="125" r="88" fill="#141d2e" stroke="#5b7194" stroke-width="3"/>
+          <circle cx="175" cy="125" r="74" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="135" cy="92" r="14" fill="#f59e0b"/><circle cx="135" cy="92" r="7" fill="#b45309"/>
+          <circle cx="175" cy="76" r="14" fill="#f59e0b"/><circle cx="175" cy="76" r="7" fill="#b45309"/>
+          <circle cx="215" cy="96" r="14" fill="#f59e0b"/><circle cx="215" cy="96" r="7" fill="#b45309"/>
+          <circle cx="140" cy="155" r="14" fill="#f59e0b"/><circle cx="140" cy="155" r="7" fill="#b45309"/>
+          <circle cx="185" cy="170" r="14" fill="#f59e0b"/><circle cx="185" cy="170" r="7" fill="#b45309"/>
+          <circle cx="215" cy="150" r="14" fill="#f59e0b"/><circle cx="215" cy="150" r="7" fill="#b45309"/>
+          <text x="175" y="238" text-anchor="middle" fill="#93a4bd" font-size="11">Поперечное сечение</text>
+          <line x1="340" y1="62" x2="590" y2="62" stroke="#f59e0b" stroke-width="4"/>
+          <line x1="340" y1="98" x2="590" y2="98" stroke="#f59e0b" stroke-width="4"/>
+          <path d="M340,62 C360,52 380,72 400,62 S440,52 460,62 S500,72 520,62 S560,52 590,62" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="335" y="46" width="260" height="68" rx="14" fill="none" stroke="#5b7194" stroke-width="2"/>
+          <text x="465" y="145" text-anchor="middle" fill="#93a4bd" font-size="11">Симметричная пара в оболочке</text>
+          <text x="465" y="165" text-anchor="middle" fill="#5b7194" font-size="10">скрутка компенсирует наводки</text>
+        </svg>
+        <figcaption>Рис. 5. Симметричный кабель: поперечное сечение и продольный вид скрученной пары.</figcaption>
+      </figure>
+
+      <h3 class="sub">Маркировка</h3>
+      <p>Обозначение буквенно-цифровое. Примеры: <span class="mono">ТПП</span> — телефонный, полиэтиленовая изоляция, полиэтиленовая оболочка; <span class="mono">КСПП</span> — кабель связи симметричный с полиэтиленовой изоляцией; <span class="mono">МКС</span> — магистральный коаксиальный/симметричный. Числа указывают число пар и диаметр жилы: <span class="mono">10×2×0,5</span>.</p>
+      <table>
+        <tr><th>Буква</th><th>Значение</th></tr>
+        <tr><td>Т</td><td>телефонный</td></tr>
+        <tr><td>П</td><td>полиэтиленовая изоляция/оболочка</td></tr>
+        <tr><td>С</td><td>станционный / симметричный</td></tr>
+        <tr><td>К</td><td>коаксиальный / кабель</td></tr>
+        <tr><td>Б</td><td>броня</td></tr>
+        <tr><td>Ш</td><td>защитный шланг</td></tr>
+        <tr><td>М</td><td>магистральный</td></tr>
+      </table>
+
+      <dl class="terms">
+        <dt>Симметричная пара</dt><dd>Два одинаковых проводника, токи в которых направлены навстречу.</dd>
+        <dt>Шаг скрутки</dt><dd>Расстояние, за которое пара делает полный оборот.</dd>
+        <dt>Поясная изоляция</dt><dd>Слой, отделяющий сердечник от оболочки.</dd>
+        <dt>Экран</dt><dd>Металлический слой для защиты от помех.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> определение кабеля связи; классификация; конструкция симметричного кабеля; расшифровка марки ТПП; зачем скрутка и разные шаги.</div>
+    </section>
+
+    <section class="topic" id="q6">
+      <h2><span class="num">6.</span> Определение и классификация кабелей связи. Конструкция и маркировка коаксиальных кабелей</h2>
+      <div class="simple"><b>Простыми словами:</b> коаксиальный кабель — это «труба в трубе». В центре медная жила, вокруг неё изоляция, а снаружи — металлический экран. Поле заперто внутри, поэтому кабель почти не шумит и не боится помех.</div>
+
+      <h3 class="sub">Определение и классификация</h3>
+      <p><b>Коаксиальный кабель</b> — кабель, в котором внутренний проводник окружён соосным внешним проводником (экраном) с диэлектриком между ними. Основная волна — TEM (поперечная электромагнитная).</p>
+      <ul>
+        <li><b>По назначению:</b> магистральные (КМ), зоновые, радиочастотные, кабели CATV.</li>
+        <li><b>По диаметрам:</b> стандартные пары 2,6/9,5; 1,2/4,6 мм и др.</li>
+        <li><b>По изоляции:</b> полиэтиленовые шайбы, сплошной полиэтилен, полувоздушная.</li>
+        <li><b>По внешнему проводнику:</b> медная трубка, оплётка, гофрированная трубка.</li>
+      </ul>
+
+      <h3 class="sub">Конструкция</h3>
+      <ol>
+        <li>Внутренний проводник (медная жила).</li>
+        <li>Изоляция (шайбы или сплошной диэлектрик).</li>
+        <li>Внешний проводник (трубка/оплётка).</li>
+        <li>Защитная оболочка, броня, наружный покров.</li>
+      </ol>
+
+      <figure>
+        <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="204" fill="#070d18" rx="12"/>
+          <circle cx="175" cy="112" r="82" fill="#141d2e" stroke="#5b7194" stroke-width="3"/>
+          <circle cx="175" cy="112" r="70" fill="#1b2740" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="175" cy="112" r="35" fill="#070d18" stroke="#a78bfa" stroke-width="3"/>
+          <circle cx="175" cy="112" r="16" fill="#f59e0b"/>
+          <text x="175" y="117" text-anchor="middle" fill="#06202e" font-size="8" font-weight="700">жила</text>
+          <text x="175" y="212" text-anchor="middle" fill="#93a4bd" font-size="11">Поперечное сечение</text>
+          <rect x="340" y="82" width="250" height="62" rx="6" fill="#141d2e" stroke="#5b7194" stroke-width="2"/>
+          <rect x="340" y="94" width="250" height="38" fill="#1b2740"/>
+          <line x1="340" y1="113" x2="590" y2="113" stroke="#f59e0b" stroke-width="6"/>
+          <text x="465" y="165" text-anchor="middle" fill="#93a4bd" font-size="11">жила — изоляция — внешний проводник</text>
+        </svg>
+        <figcaption>Рис. 6. Коаксиальный кабель: центральная жила, диэлектрик, внешний проводник-экран и оболочка.</figcaption>
+      </figure>
+
+      <p><b>Маркировка:</b> <span class="mono">КМ-4</span> — коаксиальный магистральный, 4 трубки; <span class="mono">МКТ-4</span> — магистральный коаксиальный с трубчатой изоляцией. Указывают диаметры внутреннего/внешнего проводников, например 2,6/9,5.</p>
+      <div class="note"><b>Достоинства:</b> широкая полоса, малое излучение, высокая помехозащищённость, стабильность параметров. <b>Недостатки:</b> сложность изготовления, ограничение по частоте из-за высших типов волн, чувствительность к механическим повреждениям, высокая стоимость меди.</div>
+
+      <dl class="terms">
+        <dt>TEM-волна</dt><dd>Поперечная волна, у которой нет продольных составляющих E и H.</dd>
+        <dt>Внешний проводник</dt><dd>Экран, замыкающий электромагнитное поле внутри кабеля.</dd>
+        <dt>Шайбовая изоляция</dt><dd>Диэлектрик в виде шайб, снижающий потери и ёмкость.</dd>
+        <dt>Высшие типы волн</dt><dd>Паразитные моды, ограничивающие верхнюю частоту.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> устройство коаксиального кабеля; почему он помехозащищён; маркировка КМ; достоинства и недостатки; чем ограничена верхняя частота.</div>
+    </section>
+
+    <section class="topic" id="q7">
+      <h2><span class="num">7.</span> Определение и классификация кабелей связи. Конструкция и маркировка оптических кабелей</h2>
+      <div class="simple"><b>Простыми словами:</b> оптический кабель — это стеклянные «нити» (волокна) в защитной оболочке. По ним идёт свет. Это самый быстрый и дальнобойный способ передачи: сигнал почти не затухает и не боится электрических помех.</div>
+
+      <h3 class="sub">Определение и классификация</h3>
+      <p><b>Оптический кабель (ОК)</b> — кабельное изделие, содержащее оптические волокна в защитной оболочке и обеспечивающее передачу информации оптическим излучением.</p>
+      <ul>
+        <li><b>По назначению:</b> магистральные, зоновые, городские, подвесные, подводные, внутриобъектовые.</li>
+        <li><b>По конструкции:</b> с трубчатой оболочкой, с профильным сердечником, ленточные, с свободным/плотным буфером.</li>
+        <li><b>По волокну:</b> одномодовые (SM) и многомодовые (MM).</li>
+        <li><b>По защите:</b> небронированные, бронированные, с гидрофобным заполнением.</li>
+      </ul>
+
+      <h3 class="sub">Конструкция</h3>
+      <ol>
+        <li>Оптическое волокно (кварцевая сердцевина + оболочка).</li>
+        <li>Модульные трубки (буфер) со свободным размещением волокон.</li>
+        <li>Центральный силовой элемент (стеклопластик или стальной трос).</li>
+        <li>Скрутка модулей, гидрофобное заполнение.</li>
+        <li>Оболочка (ПЭ/ПВХ), броня, наружный покров.</li>
+      </ol>
+
+      <figure>
+        <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="224" fill="#070d18" rx="12"/>
+          <circle cx="175" cy="120" r="92" fill="#141d2e" stroke="#5b7194" stroke-width="3"/>
+          <circle cx="175" cy="120" r="76" fill="#1b2740" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="175" cy="120" r="22" fill="#5b7194"/>
+          <text x="175" y="124" text-anchor="middle" fill="#070d18" font-size="8">сил. эл.</text>
+          <circle cx="125" cy="80" r="14" fill="#a78bfa"/><circle cx="125" cy="80" r="5" fill="#e9d5ff"/>
+          <circle cx="225" cy="80" r="14" fill="#a78bfa"/><circle cx="225" cy="80" r="5" fill="#e9d5ff"/>
+          <circle cx="125" cy="160" r="14" fill="#a78bfa"/><circle cx="125" cy="160" r="5" fill="#e9d5ff"/>
+          <circle cx="225" cy="160" r="14" fill="#a78bfa"/><circle cx="225" cy="160" r="5" fill="#e9d5ff"/>
+          <text x="175" y="228" text-anchor="middle" fill="#93a4bd" font-size="11">Поперечное сечение ОК</text>
+          <circle cx="480" cy="110" r="58" fill="#070d18" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="480" cy="110" r="19" fill="#a78bfa"/>
+          <text x="480" y="114" text-anchor="middle" fill="#1e1b4b" font-size="8">сердц.</text>
+          <text x="480" y="185" text-anchor="middle" fill="#93a4bd" font-size="11">Оптическое волокно</text>
+          <text x="480" y="201" text-anchor="middle" fill="#5b7194" font-size="9">сердцевина + оболочка</text>
+        </svg>
+        <figcaption>Рис. 7. Оптический кабель: модули с волокнами вокруг силового элемента; справа — структура волокна.</figcaption>
+      </figure>
+
+      <p><b>Маркировка:</b> <span class="mono">ОК-М-4-10</span> — оптический кабель магистральный, 4 модуля, 10 волокон; <span class="mono">ОК-З-…</span> — зоновый; <span class="mono">ОК-Г-…</span> — городской. Указывают тип волокна (G.652, G.651) и число волокон.</p>
+      <div class="grid2">
+        <div><h4>Достоинства</h4>
+          <ul><li>Огромная полоса пропускания.</li><li>Малое затухание (0,2 дБ/км).</li><li>Невосприимчивость к ЭМП.</li><li>Большая дальность без регенерации.</li><li>Малый вес и диаметр.</li></ul>
+        </div>
+        <div><h4>Недостатки</h4>
+          <ul><li>Сложность монтажа и сварки.</li><li>Нужна точная юстировка.</li><li>Чувствительность к механическим изгибам.</li><li>Дорогая аппаратура.</li><li>Нельзя передать питание по волокну.</li></ul>
+        </div>
+      </div>
+
+      <dl class="terms">
+        <dt>Оптическое волокно</dt><dd>Стеклянная нить с сердцевиной и оболочкой.</dd>
+        <dt>Модуль</dt><dd>Трубка с волокнами внутри.</dd>
+        <dt>Силовой элемент</dt><dd>Стержень, воспринимающий механические нагрузки.</dd>
+        <dt>Гидрофобное заполнение</dt><dd>Гель, защищающий от влаги.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> классификация ОК; конструкция; маркировка ОК-М; достоинства и недостатки; почему оптика не боится помех.</div>
+    </section>
+
+    <!-- ================= ЧАСТЬ III ================= -->
+    <div class="part-title" id="part3">Часть III. Электромагнитные процессы и параметры линий</div>
+
+    <section class="topic" id="q8">
+      <h2><span class="num">8.</span> Эффект близости в НСС. Физический смысл, влияние на процесс передачи</h2>
+      <div class="simple"><b>Простыми словами:</b> если рядом идут два провода с переменным током, магнитное поле одного «толкает» ток в другом. Из-за этого ток в проводе распределяется неравномерно — его становится больше у той стороны, что ближе к соседу. Провод начинает греться сильнее, и сигнал затухает.</div>
+
+      <h3 class="sub">Физический смысл</h3>
+      <p><b>Эффект близости</b> — неравномерное распределение тока по сечению проводника, вызванное влиянием магнитного поля соседнего проводника. Переменный ток в соседнем проводе наводит в объёме проводника вихревые токи; они перераспределяют плотность тока: ток концентрируется на стороне, обращённой к соседнему проводу (при встречных токах) или отталкивается от неё (при согласных).</p>
+      <p>Механизм: переменное магнитное поле соседнего провода пронизывает проводник и индуцирует ЭДС; вихревые токи направлены так, что ослабляют ток в глубине и усиливают у поверхности, обращённой к соседу. С ростом частоты эффект усиливается, так как вихревые токи растут пропорционально частоте.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="194" fill="#070d18" rx="12"/>
+          <circle cx="185" cy="105" r="52" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="455" cy="105" r="52" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <g fill="#f59e0b">
+            <rect x="190" y="63" width="6" height="17"/><rect x="200" y="58" width="6" height="23"/>
+            <rect x="210" y="53" width="6" height="29"/><rect x="220" y="50" width="6" height="35"/>
+            <rect x="220" y="125" width="6" height="35"/><rect x="210" y="128" width="6" height="29"/>
+            <rect x="200" y="132" width="6" height="23"/><rect x="190" y="136" width="6" height="17"/>
+          </g>
+          <g fill="#f59e0b">
+            <rect x="400" y="63" width="6" height="17"/><rect x="390" y="58" width="6" height="23"/>
+            <rect x="380" y="53" width="6" height="29"/><rect x="370" y="50" width="6" height="35"/>
+            <rect x="370" y="125" width="6" height="35"/><rect x="380" y="128" width="6" height="29"/>
+            <rect x="390" y="132" width="6" height="23"/><rect x="400" y="136" width="6" height="17"/>
+          </g>
+          <text x="320" y="190" text-anchor="middle" fill="#93a4bd" font-size="11">Ток концентрируется на обращённых друг к другу сторонах</text>
+        </svg>
+        <figcaption>Рис. 8. Эффект близости: плотность тока выше на сторонах проводников, обращённых друг к другу.</figcaption>
+      </figure>
+
+      <h3 class="sub">Влияние на передачу</h3>
+      <ul>
+        <li>Растёт <b>активное сопротивление</b> R проводников (дополнительно к скин-эффекту).</li>
+        <li>Увеличивается <b>затухание</b> линии, особенно на высоких частотах.</li>
+        <li>Появляется зависимость R от расстояния между проводниками и их диаметра.</li>
+        <li>В симметричных кабелях эффект близости учитывают при выборе шага скрутки и расстояния между парами.</li>
+        <li>На низких частотах (НСС) эффект слабее, но с ростом частоты становится заметным.</li>
+      </ul>
+      <div class="formula">R_доп ≈ R_скин · F(a/d), где a — радиус, d — расстояние между проводниками</div>
+
+      <dl class="terms">
+        <dt>НСС</dt><dd>Направляющие системы связи — общее название линий передачи.</dd>
+        <dt>Вихревые токи</dt><dd>Замкнутые токи, наводимые переменным магнитным полем.</dd>
+        <dt>Плотность тока</dt><dd>Ток на единицу площади сечения проводника.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> физический смысл эффекта близости; чем отличается от скин-эффекта; как влияет на R и затухание; где учитывается.</div>
+    </section>
+
+    <section class="topic" id="q9">
+      <h2><span class="num">9.</span> Поверхностный эффект в НСС. Физический смысл, влияние на процесс передачи</h2>
+      <div class="simple"><b>Простыми словами:</b> на высокой частоте ток «убегает» из центра провода к его поверхности. Внутри провода ток почти не идёт, работает только тонкий поверхностный слой. Поэтому провод как бы становится тоньше, и его сопротивление растёт.</div>
+
+      <h3 class="sub">Физический смысл</h3>
+      <p><b>Поверхностный эффект (скин-эффект)</b> — вытеснение переменного тока к поверхности проводника. Внутри проводника переменное магнитное поле индуцирует вихревые токи, которые ослабляют ток в центре и усиливают у поверхности. Ток сосредоточен в тонком слое толщиной δ — <b>глубине проникновения</b>.</p>
+      <div class="formula">δ = √(2/(ω·μ·σ)) ,  ω = 2πf</div>
+      <p>где μ — магнитная проницаемость, σ — проводимость. С ростом частоты δ уменьшается, активное сопротивление растёт пропорционально √f.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="184" fill="#070d18" rx="12"/>
+          <circle cx="205" cy="100" r="72" fill="#141d2e" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="205" cy="100" r="57" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle cx="205" cy="100" r="42" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4"/>
+          <circle cx="205" cy="100" r="27" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="205" y="104" text-anchor="middle" fill="#5b7194" font-size="9">ток ≈ 0</text>
+          <g stroke="#f59e0b" stroke-width="4" fill="none">
+            <path d="M205,28 L205,16"/><path d="M277,100 L291,100"/>
+            <path d="M205,172 L205,184"/><path d="M133,100 L119,100"/>
+          </g>
+          <text x="205" y="195" text-anchor="middle" fill="#93a4bd" font-size="11">Плотность тока максимальна у поверхности</text>
+          <line x1="390" y1="150" x2="580" y2="150" stroke="#5b7194" stroke-width="2"/>
+          <line x1="390" y1="150" x2="390" y2="40" stroke="#5b7194" stroke-width="2"/>
+          <path d="M390,50 C430,60 450,110 480,135 C510,148 550,150 580,150" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="490" y="175" text-anchor="middle" fill="#93a4bd" font-size="10">глубина проникновения δ</text>
+        </svg>
+        <figcaption>Рис. 9. Скин-эффект: ток сосредоточен в поверхностном слое; справа — спад плотности тока с глубиной.</figcaption>
+      </figure>
+
+      <h3 class="sub">Влияние на передачу</h3>
+      <ul>
+        <li>Увеличение <b>активного сопротивления</b> и затухания на ВЧ.</li>
+        <li>Уменьшение эффективного сечения проводника.</li>
+        <li>Применение многопроволочных, полых проводников, покрытий (серебро, медь).</li>
+        <li>Совместно с эффектом близости определяет частотную зависимость R(f).</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Глубина проникновения δ</dt><dd>Толщина слоя, в котором ток составляет ~63% от поверхностного.</dd>
+        <dt>Скин-слой</dt><dd>Поверхностный слой, где сосредоточен ток.</dd>
+        <dt>√f-закон</dt><dd>R растёт пропорционально корню из частоты.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> суть скин-эффекта; формула δ; как влияет на R; чем отличается от эффекта близости; как борются.</div>
+    </section>
+
+    <section class="topic" id="q10">
+      <h2><span class="num">10.</span> Поляризация материала диэлектрика. Физический смысл, влияние на процесс передачи</h2>
+      <div class="simple"><b>Простыми словами:</b> в изоляции кабеля молекулы ведут себя как маленькие магнитики. Под действием электрического поля они поворачиваются. На высокой частоте они не успевают поворачиваться за полем и начинают «греться» — это потери в диэлектрике.</div>
+
+      <h3 class="sub">Физический смысл</h3>
+      <p><b>Поляризация диэлектрика</b> — смещение связанных зарядов в материале под действием электрического поля. Виды:</p>
+      <ul>
+        <li><b>Электронная</b> — смещение электронных оболочек (быстрая, до 10¹⁵ Гц).</li>
+        <li><b>Ионная</b> — смещение ионов в кристаллической решётке.</li>
+        <li><b>Дипольная (ориентационная)</b> — поворот полярных молекул (медленная, релаксационная).</li>
+        <li><b>Миграционная</b> — на границах неоднородностей.</li>
+      </ul>
+      <p>В переменном поле поляризация не успевает следовать за полем — возникает <b>диэлектрическая абсорбция</b> и <b>диэлектрические потери</b>, характеризуемые тангенсом угла потерь tg δ.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <rect x="40" y="50" width="120" height="80" rx="8" fill="#141d2e" stroke="#5b7194"/>
+          <circle cx="75" cy="75" r="8" fill="#38bdf8"/><circle cx="95" cy="75" r="8" fill="#f472b6"/>
+          <circle cx="115" cy="95" r="8" fill="#38bdf8"/><circle cx="75" cy="110" r="8" fill="#f472b6"/>
+          <text x="100" y="155" text-anchor="middle" fill="#93a4bd" font-size="10">без поля</text>
+          <rect x="250" y="50" width="120" height="80" rx="8" fill="#141d2e" stroke="#38bdf8"/>
+          <circle cx="275" cy="75" r="8" fill="#38bdf8"/><circle cx="305" cy="75" r="8" fill="#f472b6"/>
+          <circle cx="275" cy="105" r="8" fill="#38bdf8"/><circle cx="305" cy="105" r="8" fill="#f472b6"/>
+          <line x1="230" y1="90" x2="390" y2="90" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="310" y="155" text-anchor="middle" fill="#93a4bd" font-size="10">поле → диполи ориентируются</text>
+          <line x1="450" y1="130" x2="590" y2="130" stroke="#5b7194" stroke-width="2"/>
+          <line x1="450" y1="130" x2="450" y2="40" stroke="#5b7194" stroke-width="2"/>
+          <path d="M450,120 C480,110 500,70 530,55 C555,45 575,42 590,42" fill="none" stroke="#a78bfa" stroke-width="3"/>
+          <text x="520" y="155" text-anchor="middle" fill="#93a4bd" font-size="10">tg δ растёт с частотой</text>
+        </svg>
+        <figcaption>Рис. 10. Поляризация диэлектрика: хаотичные диполи без поля и их ориентация в поле; справа — рост потерь с частотой.</figcaption>
+      </figure>
+
+      <h3 class="sub">Влияние на передачу</h3>
+      <ul>
+        <li>Рост <b>проводимости изоляции G</b> и диэлектрических потерь.</li>
+        <li>Увеличение затухания на высоких частотах.</li>
+        <li>Зависимость ёмкости и ε от частоты (дисперсия диэлектрика).</li>
+        <li>Выбор материала изоляции (ПЭ, ПТФЭ) с малым tg δ критичен для ВЧ-кабелей.</li>
+      </ul>
+      <div class="formula">G = ω·C·tg δ</div>
+
+      <dl class="terms">
+        <dt>Диполь</dt><dd>Молекула с разделёнными положительным и отрицательным зарядами.</dd>
+        <dt>tg δ</dt><dd>Тангенс угла диэлектрических потерь.</dd>
+        <dt>Релаксация</dt><dd>Запаздывание поляризации относительно поля.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> виды поляризации; почему возникают потери; что такое tg δ; как поляризация влияет на G и затухание.</div>
+    </section>
+
+    <section class="topic" id="q11">
+      <h2><span class="num">11.</span> Первичные параметры передачи двухпроводных направляющих систем</h2>
+      <div class="simple"><b>Простыми словами:</b> у любой линии есть четыре «базовых» характеристики на километр длины: сопротивление провода (R), индуктивность (L), ёмкость между проводами (C) и утечка через изоляцию (G). Из них потом считают всё остальное — затухание, скорость, волновое сопротивление.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Первичные параметры</b> — погонные (на единицу длины) характеристики линии, определяющие распространение сигнала. Они зависят от материала, геометрии и частоты.</p>
+
+      <table>
+        <tr><th>Параметр</th><th>Обозн.</th><th>Ед.</th><th>Причины</th><th>Зависимости</th></tr>
+        <tr><td>Активное сопротивление</td><td>R</td><td>Ом/км</td><td>Конечная проводимость, скин-эффект, эффект близости</td><td>R ∝ √f; зависит от диаметра и материала</td></tr>
+        <tr><td>Индуктивность</td><td>L</td><td>Гн/км</td><td>Магнитное поле вокруг проводников</td><td>Слабо зависит от f; зависит от расстояния между проводами</td></tr>
+        <tr><td>Ёмкость</td><td>C</td><td>Ф/км</td><td>Электрическое поле между проводниками и землёй</td><td>Зависит от геометрии и ε диэлектрика</td></tr>
+        <tr><td>Проводимость изоляции</td><td>G</td><td>См/км</td><td>Утечки, поляризация, потери</td><td>G ∝ f·tg δ</td></tr>
+      </table>
+
+      <div class="formula">R₀ = ρ/S · k_скин · k_близ ;  L ≈ (μ₀/π)·ln(a/r) ;  C ≈ π·ε / ln(a/r) ;  G = ω·C·tg δ</div>
+
+      <h3 class="sub">Формы проявления</h3>
+      <ul>
+        <li><b>R и G</b> определяют затухание (активные потери).</li>
+        <li><b>L и C</b> определяют волновое сопротивление и скорость распространения.</li>
+        <li>На низких частотах R доминирует; на высоких растут и R, и G.</li>
+        <li>В симметричных кабелях параметры зависят от шага скрутки и расстояния между парами.</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Погонный параметр</dt><dd>Значение, отнесённое к 1 км длины.</dd>
+        <dt>k_скин, k_близ</dt><dd>Поправочные коэффициенты на скин-эффект и эффект близости.</dd>
+        <dt>ε</dt><dd>Относительная диэлектрическая проницаемость изоляции.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> перечислить первичные параметры; единицы; причины; как R зависит от частоты; формулы L и C.</div>
+    </section>
+
+    <section class="topic" id="q12">
+      <h2><span class="num">12.</span> Вторичные параметры передачи двухпроводных направляющих систем</h2>
+      <div class="simple"><b>Простыми словами:</b> это «производные» характеристики. Волновое сопротивление показывает, какое напряжение будет при данном токе бегущей волны. Коэффициент распространения говорит, насколько сигнал затухает (α) и как меняется его фаза (β) на каждом километре.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Вторичные параметры</b> — характеристики, получаемые из первичных и описывающие распространение волны в линии.</p>
+
+      <table>
+        <tr><th>Параметр</th><th>Обозн.</th><th>Ед.</th><th>Смысл</th></tr>
+        <tr><td>Волновое сопротивление</td><td>Zв</td><td>Ом</td><td>Отношение напряжения к току бегущей волны; согласование нагрузки</td></tr>
+        <tr><td>Коэффициент распространения</td><td>γ = α + jβ</td><td>1/км</td><td>α — затухание, β — фазовая постоянная</td></tr>
+        <tr><td>Затухание</td><td>α</td><td>дБ/км (Нп/км)</td><td>Ослабление сигнала на единицу длины</td></tr>
+        <tr><td>Фазовая постоянная</td><td>β</td><td>рад/км</td><td>Изменение фазы на единицу длины</td></tr>
+        <tr><td>Скорость распространения</td><td>v = ω/β</td><td>км/с</td><td>Скорость бегущей волны</td></tr>
+      </table>
+
+      <div class="formula">Zв = √((R+jωL)/(G+jωC)) ;  γ = √((R+jωL)(G+jωC))</div>
+
+      <figure>
+        <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="164" fill="#070d18" rx="12"/>
+          <line x1="50" y1="95" x2="590" y2="95" stroke="#5b7194" stroke-width="2"/>
+          <path d="M50,95 C90,45 130,45 170,95 S250,145 290,95 S370,45 410,95 S490,145 530,95 S570,65 590,95" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="320" y="160" text-anchor="middle" fill="#93a4bd" font-size="11">Бегущая волна: амплитуда убывает (α), фаза меняется (β)</text>
+          <line x1="50" y1="130" x2="170" y2="130" stroke="#f59e0b" stroke-width="2"/>
+          <text x="110" y="146" text-anchor="middle" fill="#f59e0b" font-size="9">α — затухание</text>
+          <line x1="290" y1="130" x2="370" y2="130" stroke="#a78bfa" stroke-width="2"/>
+          <text x="330" y="146" text-anchor="middle" fill="#a78bfa" font-size="9">β — фаза</text>
+        </svg>
+        <figcaption>Рис. 12. Вторичные параметры: затухание α и фазовая постоянная β определяют форму волны вдоль линии.</figcaption>
+      </figure>
+
+      <h3 class="sub">Формы проявления</h3>
+      <ul>
+        <li>Рассогласование Zв с нагрузкой приводит к отражениям и искажениям.</li>
+        <li>α задаёт предельную длину регенерационного участка.</li>
+        <li>β связана со скоростью и задержкой сигнала.</li>
+        <li>В симметричных линиях Zв ≈ 100–150 Ом; в коаксиальных — 50–75 Ом.</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Бегущая волна</dt><dd>Волна, распространяющаяся в одном направлении без отражений.</dd>
+        <dt>Согласование</dt><dd>Равенство сопротивления нагрузки волновому сопротивлению линии.</dd>
+        <dt>Регенерационный участок</dt><dd>Участок между регенераторами/усилителями.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> перечислить вторичные параметры; формулы Zв и γ; что такое α и β; почему важно согласование.</div>
+    </section>
+
+    <!-- ================= ЧАСТЬ IV ================= -->
+    <div class="part-title" id="part4">Часть IV. Оптические направляющие системы</div>
+
+    <section class="topic" id="q13">
+      <h2><span class="num">13.</span> Типы волн в оптическом световоде</h2>
+      <div class="simple"><b>Простыми словами:</b> в стеклянной нити свет может идти разными «дорожками». Каждая дорожка — это мода. Самая простая и устойчивая — основная мода HE₁₁. Остальные — высшие, они появляются, когда волокно «широкое» или длина волны маленькая.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p>В круглом диэлектрическом световоде распространяются <b>гибридные волны</b> HE и EH, а также TE и TM (при специальных условиях). В ступенчатом волокне основные типы:</p>
+      <ul>
+        <li><b>HE₁₁</b> — фундаментальная мода; существует при любых условиях, не имеет отсечки (в идеальном волокне).</li>
+        <li><b>TE₀₁, TM₀₁, HE₂₁</b> — высшие моды; имеют критические частоты.</li>
+        <li>В многомодовом волокне распространяется множество мод HE/EH.</li>
+      </ul>
+      <p>В волоконной оптике часто используют приближение <b>LP-мод</b> (линейно поляризованных) как суперпозиции HE/EH мод — удобно для слабонаправляющих волокон.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <circle cx="135" cy="90" r="52" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="135" cy="90" r="17" fill="#38bdf8" opacity=".6"/>
+          <text x="135" y="162" text-anchor="middle" fill="#93a4bd" font-size="10">HE₁₁ (основная)</text>
+          <circle cx="320" cy="90" r="52" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M278,90 A42,42 0 0 1 362,90" fill="none" stroke="#a78bfa" stroke-width="4"/>
+          <text x="320" y="162" text-anchor="middle" fill="#93a4bd" font-size="10">TE₀₁ / TM₀₁</text>
+          <circle cx="505" cy="90" r="52" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M474,70 C504,50 534,80 534,110 C534,130 514,140 494,130" fill="none" stroke="#f59e0b" stroke-width="4"/>
+          <text x="505" y="162" text-anchor="middle" fill="#93a4bd" font-size="10">HE₂₁ (высшая)</text>
+        </svg>
+        <figcaption>Рис. 13. Типы волн (мод) в световоде: распределение поля фундаментальной и высших мод.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Мода</dt><dd>Устойчивое распределение поля, распространяющееся с определённой скоростью.</dd>
+        <dt>Отсечка</dt><dd>Условие, при котором мода перестаёт распространяться.</dd>
+        <dt>LP-мода</dt><dd>Приближение линейно поляризованных мод.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> какие моды существуют; какая фундаментальная; что такое отсечка; почему в одномодовом волокне остаётся HE₁₁.</div>
+    </section>
+
+    <section class="topic" id="q14">
+      <h2><span class="num">14.</span> Конструкция и классификация оптических волокон. Стандарты G.651, G.652</h2>
+      <div class="simple"><b>Простыми словами:</b> волокно — это стеклянная нить из двух слоёв: сердцевины и оболочки. Сердцевина чуть «плотнее» по оптике, поэтому свет отражается от границы и не выходит наружу. Волокна бывают толстые (многомодовые) и тонкие (одномодовые).</div>
+
+      <h3 class="sub">Конструкция</h3>
+      <p><b>Оптическое волокно</b> состоит из кварцевой сердцевины (core) с показателем преломления n₁ и оболочки (cladding) с n₂ &lt; n₁. За счёт полного внутреннего отражения свет удерживается в сердцевине. По профилю показателя преломления: ступенчатые, градиентные, W-профиль.</p>
+
+      <h3 class="sub">Классификация</h3>
+      <ul>
+        <li><b>Многомодовые (MM):</b> диаметр сердцевины 50 или 62,5 мкм, оболочка 125 мкм.</li>
+        <li><b>Одномодовые (SM):</b> сердцевина ~8–10 мкм, оболочка 125 мкм.</li>
+        <li><b>Стандарты ITU-T:</b> G.651 (MM), G.652 (SM стандартное), G.653 (со смещённой дисперсией), G.654 (малые потери), G.655 (ненулевая смещённая дисперсия).</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="184" fill="#070d18" rx="12"/>
+          <circle cx="165" cy="95" r="64" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="165" cy="95" r="31" fill="#a78bfa" opacity=".7"/>
+          <path d="M135,95 L115,60 L135,95 L115,130" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M155,95 L175,50 L155,95 L175,140" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <text x="165" y="182" text-anchor="middle" fill="#93a4bd" font-size="11">Многомодовое: 50/125 мкм</text>
+          <circle cx="445" cy="95" r="64" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="445" cy="95" r="8" fill="#a78bfa"/>
+          <line x1="445" y1="31" x2="445" y2="95" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="445" y1="95" x2="445" y2="159" stroke="#f59e0b" stroke-width="2"/>
+          <text x="445" y="182" text-anchor="middle" fill="#93a4bd" font-size="11">Одномодовое: 9/125 мкм</text>
+        </svg>
+        <figcaption>Рис. 14. Многомодовое (широкая сердцевина, много лучей) и одномодовое (узкая сердцевина) волокна.</figcaption>
+      </figure>
+
+      <table>
+        <tr><th>Стандарт</th><th>Тип</th><th>Сердцевина</th><th>Применение</th></tr>
+        <tr><td>G.651</td><td>Многомодовое градиентное</td><td>50/125 мкм</td><td>Локальные сети, короткие линии (до ~2 км)</td></tr>
+        <tr><td>G.652</td><td>Одномодовое стандартное</td><td>9/125 мкм</td><td>Магистрали и зоновые сети; окна 1310/1550 нм</td></tr>
+      </table>
+
+      <dl class="terms">
+        <dt>Сердцевина</dt><dd>Центральная часть волокна, где идёт свет.</dd>
+        <dt>Оболочка</dt><dd>Слой с меньшим n, удерживающий свет.</dd>
+        <dt>Полное внутреннее отражение</dt><dd>Отражение света от границы при углах больше критического.</dd>
+        <dt>Градиентное волокно</dt><dd>Волокно с плавным изменением n по радиусу.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> устройство волокна; отличие MM и SM; что такое G.651 и G.652; где применяются.</div>
+    </section>
+
+    <section class="topic" id="q15">
+      <h2><span class="num">15.</span> Апертура оптического волокна. Понятие числовой апертуры. Широкоапертурные и низкоапертурные волокна</h2>
+      <div class="simple"><b>Простыми словами:</b> числовая апертура — это «ширина входного зрачка» волокна. Она показывает, под каким максимальным углом можно ввести свет, чтобы он не вылетел обратно. Большая апертура — легче вводить свет, но больше мод.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Числовая апертура (NA)</b> — мера светособирающей способности волокна:</p>
+      <div class="formula">NA = √(n₁² − n₂²) ≈ n₁·√(2Δ) ,  Δ = (n₁−n₂)/n₁</div>
+      <p>Физически NA = sin θ_max, где θ_max — максимальный угол входа луча, который ещё удерживается полным внутренним отражением.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="184" fill="#070d18" rx="12"/>
+          <rect x="125" y="72" width="370" height="62" rx="8" fill="#141d2e" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="125" y="87" width="370" height="32" fill="#a78bfa" opacity=".5"/>
+          <line x1="62" y1="72" x2="125" y2="92" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="62" y1="134" x2="125" y2="114" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="62" y1="103" x2="125" y2="103" stroke="#93a4bd" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="95" y="150" fill="#f59e0b" font-size="10">θ_max</text>
+          <text x="310" y="175" text-anchor="middle" fill="#93a4bd" font-size="11">NA = sin θ_max = √(n₁² − n₂²)</text>
+          <text x="310" y="55" text-anchor="middle" fill="#a78bfa" font-size="10">сердцевина</text>
+        </svg>
+        <figcaption>Рис. 15. Числовая апертура: предельный угол входа луча в волокно.</figcaption>
+      </figure>
+
+      <h3 class="sub">Широкоапертурные и низкоапертурные волокна</h3>
+      <ul>
+        <li><b>Широкоапертурные</b> (MM, NA ≈ 0,2–0,3): лучше вводят свет от дешёвых источников, но сильнее межмодовая дисперсия.</li>
+        <li><b>Низкоапертурные</b> (SM, NA ≈ 0,1–0,14): меньше мод, выше полоса, но сложнее юстировка и ввод света.</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Апертура</dt><dd>Угловая характеристика ввода света.</dd>
+        <dt>NA</dt><dd>Числовая апертура.</dd>
+        <dt>Δ</dt><dd>Относительная разность показателей преломления.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> формула NA; физический смысл sin θ_max; отличие широко- и низкоапертурных волокон; как NA связана с числом мод.</div>
+    </section>
+
+    <section class="topic" id="q16">
+      <h2><span class="num">16.</span> Критическая длина волны. Длина волны отсечки. Нормированная частота. Число мод</h2>
+      <div class="simple"><b>Простыми словами:</b> если волокно слишком «широкое» для данной длины волны, в нём помещается много мод. Есть граница — нормированная частота V. При V меньше 2,405 остаётся только одна мода, и волокно работает как одномодовое.</div>
+
+      <h3 class="sub">Определения</h3>
+      <p><b>Критическая длина волны</b> λ_c — длина волны, при которой мода перестаёт распространяться (отсекается). <b>Длина волны отсечки</b> для волокна — λ_c, выше которой волокно одномодовое (только HE₁₁), ниже — многомодовое.</p>
+      <p><b>Нормированная частота</b> V — безразмерный параметр:</p>
+      <div class="formula">V = (2π·a/λ)·NA ,  где a — радиус сердцевины</div>
+      <ul>
+        <li>V &lt; 2,405 — одномодовый режим (только HE₁₁).</li>
+        <li>V &gt; 2,405 — появляются высшие моды; число мод M ≈ V²/2 (ступенчатое) или V²/4 (градиентное).</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <line x1="60" y1="145" x2="590" y2="145" stroke="#5b7194" stroke-width="2"/>
+          <line x1="60" y1="145" x2="60" y2="30" stroke="#5b7194" stroke-width="2"/>
+          <line x1="305" y1="145" x2="305" y2="35" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="305" y="25" text-anchor="middle" fill="#f59e0b" font-size="10">V = 2,405</text>
+          <path d="M60,70 C150,80 240,120 305,132 C365,137 460,140 590,145" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="170" y="60" text-anchor="middle" fill="#38bdf8" font-size="10">одномодовый режим</text>
+          <text x="450" y="60" text-anchor="middle" fill="#a78bfa" font-size="10">многомодовый режим</text>
+        </svg>
+        <figcaption>Рис. 16. Зависимость числа мод от нормированной частоты V; граница V = 2,405.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>λ_c</dt><dd>Длина волны отсечки высших мод.</dd>
+        <dt>V</dt><dd>Нормированная частота (V-число).</dd>
+        <dt>Число мод M</dt><dd>Количество распространяющихся мод.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> формула V; условие одномодовости; что такое λ_c; как оценить число мод.</div>
+    </section>
+
+    <section class="topic" id="q17">
+      <h2><span class="num">17.</span> Типы волн в оптических волокнах. Особенности их распространения</h2>
+      <div class="simple"><b>Простыми словами:</b> каждая мода — это своя «картинка» поля в сечении волокна. Основная мода выглядит как одно пятно в центре. Высшие моды — более сложные узоры. Они идут с разной скоростью, поэтому импульс «размазывается».</div>
+
+      <h3 class="sub">Особенности распространения</h3>
+      <ul>
+        <li><b>HE₁₁</b> — фундаментальная, не имеет отсечки, поле сосредоточено в сердцевине, гауссов профиль.</li>
+        <li><b>Высшие моды</b> (HE₂₁, TE₀₁, TM₀₁ и др.) имеют отсечку и распространяются при V &gt; 2,405.</li>
+        <li>В многомодовом волокне моды идут с разными фазовыми скоростями → межмодовая дисперсия.</li>
+        <li>В одномодовом волокне на рабочей длине волны остаётся только HE₁₁ (или LP₀₁).</li>
+        <li>Поляризация: в идеальном круглом волокне HE₁₁ вырождена по поляризации; реальное волокно имеет двулучепреломление → PMD.</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Фазовая скорость</dt><dd>Скорость движения фазы волны.</dd>
+        <dt>Двулучепреломление</dt><dd>Разные показатели преломления для двух поляризаций.</dd>
+        <dt>Вырождение</dt><dd>Совпадение характеристик разных мод/поляризаций.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> чем отличаются моды; почему возникает межмодовая дисперсия; что такое PMD и откуда берётся двулучепреломление.</div>
+    </section>
+
+    <section class="topic" id="q18">
+      <h2><span class="num">18.</span> Затухание в оптическом волокне. Затухание рассеяния: причины, способы уменьшения, вклад</h2>
+      <div class="simple"><b>Простыми словами:</b> свет в стекле немного «рассеивается» на мельчайших неоднородностях, как в мутной воде. Чем короче волна, тем сильнее рассеяние. На 1550 нм оно уже маленькое, а на 850 нм — заметное.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Затухание</b> α — ослабление оптической мощности на единицу длины:</p>
+      <div class="formula">α(дБ/км) = (10/L)·lg(P_вх/P_вых)</div>
+
+      <h3 class="sub">Рэлеевское рассеяние</h3>
+      <p><b>Рэлеевское рассеяние</b> — рассеяние на флуктуациях плотности и состава стекла (замороженные неоднородности). Причина — неоднородности масштаба меньше длины волны.</p>
+      <div class="formula">α_р ~ C/λ⁴</div>
+      <p>Способы уменьшения: совершенствование технологии стекла, снижение дефектов, выбор более длинных волн (1310/1550 нм). Вклад: на 850 нм рассеяние велико (≈2–3 дБ/км), на 1550 нм — мало (≈0,12–0,16 дБ/км). Рэлеевское рассеяние — фундаментальный предел; вместе с ИК-поглощением определяет минимум затухания.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="164" fill="#070d18" rx="12"/>
+          <line x1="60" y1="135" x2="590" y2="135" stroke="#5b7194" stroke-width="2"/>
+          <line x1="60" y1="135" x2="60" y2="30" stroke="#5b7194" stroke-width="2"/>
+          <path d="M70,35 C150,60 250,108 400,126 C480,132 540,135 590,135" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <text x="200" y="60" fill="#38bdf8" font-size="11">α_р ~ 1/λ⁴</text>
+          <text x="320" y="165" text-anchor="middle" fill="#93a4bd" font-size="10">Рэлеевское рассеяние падает с ростом длины волны</text>
+        </svg>
+        <figcaption>Рис. 18. Рэлеевское рассеяние: резкий спад с ростом длины волны (пропорционально 1/λ⁴).</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Рэлеевское рассеяние</dt><dd>Рассеяние на неоднородностях меньше длины волны.</dd>
+        <dt>Флуктуации плотности</dt><dd>Локальные изменения плотности стекла.</dd>
+        <dt>дБ/км</dt><dd>Единица затухания на километр.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> формула затухания; причина рэлеевского рассеяния; зависимость от λ; способы уменьшения; вклад в разных окнах.</div>
+    </section>
+
+    <section class="topic" id="q19">
+      <h2><span class="num">19.</span> Затухание в оптическом волокне. Затухание поглощения: причины, способы уменьшения, вклад</h2>
+      <div class="simple"><b>Простыми словами:</b> стекло не только рассеивает свет, но и поглощает его — превращает в тепло. На очень длинных волнах (больше 1,6 мкм) поглощение резко растёт, поэтому дальше этого диапазона работать нельзя.</div>
+
+      <h3 class="sub">Причины</h3>
+      <ul>
+        <li><b>Собственное (фундаментальное) ИК-поглощение</b> кварцевого стекла — колебания решётки; растёт с длиной волны, ограничивает работу в области &gt;1600 нм.</li>
+        <li><b>Поглощение примесями</b> (OH-группы, металлы) — см. вопрос 20.</li>
+        <li><b>Поглощение на дефектах</b> структуры.</li>
+      </ul>
+      <p>Способы уменьшения: глубокая очистка сырья, осушение (удаление OH), выбор рабочих окон 1310/1550 нм. Вклад: собственное ИК-поглощение резко растёт после 1,6 мкм; в окнах 1,3 и 1,55 мкм оно мало (десятые доли дБ/км).</p>
+
+      <dl class="terms">
+        <dt>ИК-поглощение</dt><dd>Поглощение в инфракрасной области из-за колебаний решётки.</dd>
+        <dt>Собственное поглощение</dt><dd>Поглощение самого материала (кварца).</dd>
+        <dt>Дефект структуры</dt><dd>Нарушение регулярности стекла.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> виды поглощения; почему растёт ИК-поглощение; как уменьшают; где оно мало.</div>
+    </section>
+
+    <section class="topic" id="q20">
+      <h2><span class="num">20.</span> Затухание в оптическом волокне. Затухание поглощения примесями: причины, способы уменьшения, вклад</h2>
+      <div class="simple"><b>Простыми словами:</b> главная «вредная примесь» — вода (группы OH). Она даёт острый пик поглощения около 1380 нм. Современные технологии позволяют «высушить» стекло и убрать этот пик.</div>
+
+      <h3 class="sub">Причины</h3>
+      <p><b>Примеси</b> — прежде всего гидроксильные группы OH⁻, а также ионы металлов (Fe, Cu, Ni). OH даёт резонансные пики поглощения на длинах волн около 950, 1240, 1380 нм. Наиболее мешает пик 1380 нм, разрывающий окна прозрачности.</p>
+
+      <h3 class="sub">Способы уменьшения</h3>
+      <ul>
+        <li>Глубокая очистка исходных материалов (высокочистый кварц).</li>
+        <li>Осушение технологической среды (безводородный процесс).</li>
+        <li>Современные волокна с «водяным пиком» &lt; 0,3 дБ/км (G.652.D, G.657).</li>
+      </ul>
+      <p>Вклад: в старых волокнах пик 1380 нм достигал нескольких дБ/км, что мешало использовать диапазон E (1360–1460 нм); в новых волокнах он подавлен, и окна 1310/1550 фактически сливаются в широкий диапазон.</p>
+
+      <dl class="terms">
+        <dt>OH-группа</dt><dd>Гидроксил, остаток воды в стекле.</dd>
+        <dt>Водяной пик</dt><dd>Пик поглощения около 1380 нм.</dd>
+        <dt>G.652.D</dt><dd>Современное волокно с малым водяным пиком.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> какая примесь главная; на каких длинах волн пики; как борются; почему важен диапазон E.</div>
+    </section>
+
+    <section class="topic" id="q21">
+      <h2><span class="num">21.</span> Затухание в оптическом волокне. График затухания. Окна прозрачности</h2>
+      <div class="simple"><b>Простыми словами:</b> если построить график «затухание — длина волны», получатся «впадины» — окна, где свет проходит лучше всего. Это 850, 1310 и 1550 нм. Между ними — «горбы», в том числе водяной пик 1380 нм.</div>
+
+      <h3 class="sub">Суммарное затухание</h3>
+      <p>Складывается из рэлеевского рассеяния (спадает с λ), ИК-поглощения (растёт с λ) и примесных пиков (OH). Минимумы кривой — <b>окна прозрачности</b>:</p>
+      <ul>
+        <li><b>Первое окно</b> — 850 нм (многомодовые, локальные сети).</li>
+        <li><b>Второе окно</b> — 1310 нм (стандартное SM, минимум дисперсии).</li>
+        <li><b>Третье окно</b> — 1550 нм (минимум затухания ≈0,18–0,22 дБ/км).</li>
+        <li><b>1380 нм</b> — «водяной пик»; современные волокна позволяют работать и в E-диапазоне.</li>
+        <li><b>L-диапазон</b> (1565–1625 нм) — для DWDM.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 680 240" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="664" height="224" fill="#070d18" rx="12"/>
+          <line x1="70" y1="190" x2="640" y2="190" stroke="#5b7194" stroke-width="2"/>
+          <line x1="70" y1="190" x2="70" y2="30" stroke="#5b7194" stroke-width="2"/>
+          <path d="M90,55 C140,70 190,100 240,120 C270,130 290,125 300,95 C310,70 330,85 350,120 C380,150 420,125 460,100 C510,80 560,75 610,80" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <line x1="350" y1="120" x2="350" y2="60" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="350" y="52" text-anchor="middle" fill="#ef4444" font-size="10">OH пик 1380 нм</text>
+          <rect x="230" y="20" width="40" height="170" fill="#22c55e" opacity=".12"/>
+          <text x="250" y="210" text-anchor="middle" fill="#22c55e" font-size="10">1310</text>
+          <rect x="430" y="20" width="60" height="170" fill="#22c55e" opacity=".12"/>
+          <text x="460" y="210" text-anchor="middle" fill="#22c55e" font-size="10">1550</text>
+          <text x="120" y="210" text-anchor="middle" fill="#93a4bd" font-size="10">850</text>
+          <text x="350" y="228" text-anchor="middle" fill="#93a4bd" font-size="10">λ, нм</text>
+          <text x="38" y="110" fill="#93a4bd" font-size="10" transform="rotate(-90 38,110)">α, дБ/км</text>
+        </svg>
+        <figcaption>Рис. 21. Спектр затухания оптического волокна: окна прозрачности 850, 1310, 1550 нм и водяной пик 1380 нм.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Окно прозрачности</dt><dd>Диапазон длин волн с минимальным затуханием.</dd>
+        <dt>E-диапазон</dt><dd>1360–1460 нм.</dd>
+        <dt>L-диапазон</dt><dd>1565–1625 нм.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> нарисовать/объяснить график; назвать окна; откуда водяной пик; почему 1550 — минимум затухания.</div>
+    </section>
+
+    <section class="topic" id="q22">
+      <h2><span class="num">22.</span> Дисперсия оптического волокна. Межмодовая дисперсия. Коэффициент широкополосности</h2>
+      <div class="simple"><b>Простыми словами:</b> импульс света входит в волокно коротким, а выходит «размазанным». Причина — разные моды проходят разный путь и приходят в разное время. Чем больше мод, тем сильнее размазывание. Это ограничивает скорость передачи.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>Дисперсия</b> — уширение импульса при распространении по волокну из-за разных времён прихода компонент сигнала. Виды: межмодовая, хроматическая (материальная + волноводная), поляризационная модовая (PMD).</p>
+
+      <h3 class="sub">Межмодовая дисперсия</h3>
+      <p>Свойственна многомодовым волокнам: разные моды проходят разные пути и приходят с разной задержкой. В ступенчатом волокне разброс велик; в градиентном — скомпенсирован профилем n(r).</p>
+      <div class="formula">Δτ_мм ≈ (n₁·Δ/c)·L  (ступенчатое) ;  градиентное — в десятки раз меньше</div>
+      <p><b>Коэффициент широкополосности</b> — произведение полосы пропускания на длину: <span class="mono">B·L</span>, МГц·км. Для MM 50/125 — сотни МГц·км; для SM — десятки ТГц·км (ограничение уже не межмодовое).</p>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <rect x="60" y="72" width="520" height="50" rx="6" fill="#141d2e" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M60,97 L120,67 L180,97 L240,127 L300,97 L360,67 L420,97 L480,127 L540,97" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <text x="320" y="165" text-anchor="middle" fill="#93a4bd" font-size="11">Разные моды — разные пути и задержки → уширение импульса</text>
+        </svg>
+        <figcaption>Рис. 22. Межмодовая дисперсия: лучи-моды проходят разные траектории и приходят не одновременно.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>Дисперсия</dt><dd>Уширение импульса.</dd>
+        <dt>B·L</dt><dd>Коэффициент широкополосности, МГц·км.</dd>
+        <dt>Градиентное волокно</dt><dd>Волокно с плавным профилем n, снижающее межмодовую дисперсию.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> что такое дисперсия; виды; почему межмодовая только в MM; что такое B·L.</div>
+    </section>
+
+    <section class="topic" id="q23">
+      <h2><span class="num">23.</span> Дисперсия оптического волокна. Хроматическая дисперсия. Коэффициент широкополосности</h2>
+      <div class="simple"><b>Простыми словами:</b> даже в одномодовом волокне импульс уширяется, потому что источник излучает не одну длину волны, а «кусочек спектра». Разные длины волн идут с чуть разной скоростью. Это хроматическая дисперсия.</div>
+
+      <h3 class="sub">Определение и составляющие</h3>
+      <p><b>Хроматическая дисперсия (CD)</b> — уширение из-за зависимости скорости распространения от длины волны (спектр источника конечен). Составляющие:</p>
+      <ul>
+        <li><b>Материальная</b> — зависимость n(λ) кварца.</li>
+        <li><b>Волноводная</b> — зависимость постоянной распространения моды от λ и геометрии.</li>
+        <li><b>Профильная</b> — вклад профиля показателя преломления.</li>
+      </ul>
+      <div class="formula">Δτ_хр = D·Δλ·L ,  D — коэффициент хроматической дисперсии, пс/(нм·км)</div>
+      <p>В стандартном SM (G.652) D ≈ 17 пс/(нм·км) на 1550 нм и близко к нулю на 1310 нм. В G.653 дисперсия сдвинута в ноль на 1550 нм; в G.655 — малая ненулевая. Компенсируют дисперсионными компенсаторами (DCF), электронной компенсацией.</p>
+      <p><b>Коэффициент широкополосности</b> для SM определяется хроматической дисперсией и спектром источника; на 1550 нм при скорости 10 Гбит/с длина ограничена десятками км без компенсации.</p>
+
+      <dl class="terms">
+        <dt>CD</dt><dd>Хроматическая дисперсия.</dd>
+        <dt>D</dt><dd>Коэффициент CD, пс/(нм·км).</dd>
+        <dt>DCF</dt><dd>Волокно-компенсатор дисперсии.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> причины CD; материальная и волноводная; формула Δτ; где D≈0; как компенсируют.</div>
+    </section>
+
+    <section class="topic" id="q24">
+      <h2><span class="num">24.</span> Дисперсия оптического волокна. Поляризационная модовая дисперсия. Коэффициент широкополосности</h2>
+      <div class="simple"><b>Простыми словами:</b> у основной моды есть две поляризации. В реальном волокне они идут с чуть разной скоростью, и импульс немного «раздваивается». Это PMD. Она растёт как корень из длины.</div>
+
+      <h3 class="sub">Определение</h3>
+      <p><b>PMD</b> — дифференциальная групповая задержка между двумя ортогональными поляризациями фундаментальной моды из-за случайного двулучепреломления реального волокна. Проявляется как статистическая величина, растёт как √L.</p>
+      <div class="formula">Δτ_PMD = PMD_коэф · √L ,  PMD_коэф — пс/√км</div>
+      <p>Для современных волокон PMD &lt; 0,1–0,2 пс/√км; на скоростях ≥10 Гбит/с и больших длинах PMD становится ограничивающим фактором. Способы борьбы: волокна с малым двулучепреломлением, компенсаторы PMD, когерентный приём с DSP.</p>
+      <p>Вклад в широкополосность: наряду с CD определяет предельную скорость и длину регенерационного участка; в одномодовых системах часто именно PMD и CD ограничивают B·L.</p>
+
+      <dl class="terms">
+        <dt>PMD</dt><dd>Поляризационная модовая дисперсия.</dd>
+        <dt>Двулучепреломление</dt><dd>Разные n для двух поляризаций.</dd>
+        <dt>DSP</dt><dd>Цифровая обработка сигнала в когерентном приёмнике.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> что такое PMD; почему √L; как влияет на скорость; способы борьбы.</div>
+    </section>
+
+    <!-- ================= ЧАСТЬ V ================= -->
+    <div class="part-title" id="part5">Часть V. Влияния, защита и коррозия</div>
+
+    <section class="topic" id="q25">
+      <h2><span class="num">25.</span> Взаимные влияния в линиях связи. Определение, причины, классификация и параметры</h2>
+      <div class="simple"><b>Простыми словами:</b> если рядом идут две линии, сигнал из одной «перетекает» в другую через электрическое и магнитное поле. Это как перекрёстные помехи. Чем ближе линии и чем выше частота, тем сильнее влияние.</div>
+
+      <h3 class="sub">Определение и причины</h3>
+      <p><b>Взаимное влияние</b> — наведение сигнала из одной цепи (влияющей) в другую (подверженную влиянию) через электромагнитные поля. Причины: ёмкостная и индуктивная связь между проводниками, асимметрия цепи, близость трасс.</p>
+
+      <h3 class="sub">Классификация</h3>
+      <ul>
+        <li><b>Электрическое</b> (через ёмкостную связь) и <b>магнитное</b> (через индуктивную).</li>
+        <li><b>Непосредственное</b> (прямое) и <b>косвенное</b> (через третьи цепи).</li>
+        <li><b>Переходное затухание</b> на ближнем конце (NEXT) и на дальнем конце (FEXT).</li>
+        <li>Влияние симметричных и коаксиальных цепей; в оптике влияний нет (диэлектрик).</li>
+      </ul>
+      <p>Параметры: переходное затухание A_п (дБ), защищённость A_з (дБ), отношение сигнал/помеха. Чем больше затухание связи, тем меньше влияние.</p>
+
+      <figure>
+        <svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="174" fill="#070d18" rx="12"/>
+          <line x1="60" y1="70" x2="580" y2="70" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="60" y1="118" x2="580" y2="118" stroke="#a78bfa" stroke-width="4"/>
+          <path d="M200,70 C240,95 280,95 320,118" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M400,70 C430,90 450,95 480,118" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="320" y="45" text-anchor="middle" fill="#38bdf8" font-size="11">влияющая цепь</text>
+          <text x="320" y="160" text-anchor="middle" fill="#a78bfa" font-size="11">подверженная влиянию цепь</text>
+          <text x="320" y="100" text-anchor="middle" fill="#f59e0b" font-size="10">наведённые сигналы</text>
+        </svg>
+        <figcaption>Рис. 25. Взаимное влияние между двумя цепями: сигнал влияющей цепи наводит помеху в соседней.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>NEXT</dt><dd>Переходное затухание на ближнем конце.</dd>
+        <dt>FEXT</dt><dd>Переходное затухание на дальнем конце.</dd>
+        <dt>A_з</dt><dd>Защищённость — превышение сигнала над помехой.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> определение; причины; электрическое и магнитное; NEXT/FEXT; параметры.</div>
+    </section>
+
+    <section class="topic" id="q26">
+      <h2><span class="num">26.</span> Способы уменьшения взаимных влияний</h2>
+      <div class="simple"><b>Простыми словами:</b> есть три главных приёма: скрутить провода, закрыть их экраном и сделать цепь симметричной. Тогда наводки либо не проходят, либо компенсируются.</div>
+
+      <h3 class="sub">Способы</h3>
+      <ul>
+        <li><b>Скрутка пар</b> с разным шагом — взаимная компенсация наводок.</li>
+        <li><b>Экранирование</b> (фольга, оплётка, металлические оболочки).</li>
+        <li><b>Симметрирование</b> цепей: выравнивание ёмкостей и сопротивлений.</li>
+        <li>Увеличение расстояния между цепями, разные трассы.</li>
+        <li>Применение <b>коаксиальных</b> и <b>оптических</b> линий.</li>
+        <li>Транспозиция (скрещивание) проводов воздушных линий.</li>
+        <li>Балансные схемы включения (дифференциальные усилители).</li>
+      </ul>
+      <div class="note">Ключевой принцип: уменьшить связь (экранирование, расстояние) и сделать её симметричной, чтобы наводки компенсировались.</div>
+
+      <dl class="terms">
+        <dt>Симметрирование</dt><dd>Выравнивание параметров двух проводов цепи.</dd>
+        <dt>Транспозиция</dt><dd>Периодическая перестановка проводов для компенсации влияний.</dd>
+        <dt>Балансное включение</dt><dd>Схема, реагирующая на разность сигналов и подавляющая синфазную помеху.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> перечислить способы; объяснить скрутку и симметрирование; почему оптика не подвержена влияниям.</div>
+    </section>
+
+    <section class="topic" id="q27">
+      <h2><span class="num">27.</span> Источники опасных и мешающих влияний и способы защиты от них</h2>
+      <div class="simple"><b>Простыми словами:</b> опасные влияния — это когда на линии может появиться высокое напряжение (например, от ЛЭП) и повредить аппаратуру или ударить человека. Мешающие — это помехи, которые портят качество связи. Защита — экраны, заземление, разрядники и уход от источников.</div>
+
+      <h3 class="sub">Источники</h3>
+      <ul>
+        <li><b>Линии электропередачи (ЛЭП)</b> — электрическое и магнитное влияние, особенно при замыканиях на землю.</li>
+        <li><b>Электрифицированные железные дороги</b> — тяговые токи, гармоники.</li>
+        <li><b>Радиостанции, передатчики</b> — высокочастотные наводки.</li>
+        <li><b>Грозовые разряды</b> — импульсные перенапряжения.</li>
+        <li><b>Силовое оборудование</b> — коммутационные помехи.</li>
+      </ul>
+
+      <h3 class="sub">Способы защиты</h3>
+      <ul>
+        <li>Экранирование кабелей, металлические оболочки.</li>
+        <li>Заземление экранов и оболочек.</li>
+        <li>Разрядники, ограничители перенапряжений (ОПН).</li>
+        <li>Транспозиция, симметрирование, выбор трасс вдали от ЛЭП.</li>
+        <li>Оптические линии (полная невосприимчивость к ЭМП).</li>
+        <li>Гальваническая развязка, изолирующие трансформаторы.</li>
+      </ul>
+
+      <figure>
+        <svg viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="624" height="164" fill="#070d18" rx="12"/>
+          <line x1="80" y1="50" x2="560" y2="50" stroke="#f59e0b" stroke-width="3"/>
+          <text x="320" y="40" text-anchor="middle" fill="#f59e0b" font-size="10">ЛЭП</text>
+          <line x1="80" y1="112" x2="560" y2="112" stroke="#38bdf8" stroke-width="3"/>
+          <text x="320" y="132" text-anchor="middle" fill="#38bdf8" font-size="10">линия связи</text>
+          <path d="M250,50 C270,75 290,85 310,112" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="340" y="80" fill="#ef4444" font-size="10">влияние</text>
+          <rect x="400" y="97" width="20" height="30" fill="#22c55e"/>
+          <text x="430" y="117" fill="#22c55e" font-size="10">экран/заземление</text>
+        </svg>
+        <figcaption>Рис. 27. Влияние ЛЭП на линию связи и защита экранированием/заземлением.</figcaption>
+      </figure>
+
+      <dl class="terms">
+        <dt>ОПН</dt><dd>Ограничитель перенапряжений — защитный элемент.</dd>
+        <dt>Гальваническая развязка</dt><dd>Разделение электрических цепей трансформатором/оптроном.</dd>
+        <dt>Блуждающие токи</dt><dd>Токи, протекающие в земле и оболочках кабелей.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> чем опасные влияния отличаются от мешающих; источники; способы защиты; почему оптика лучше.</div>
+    </section>
+
+    <section class="topic" id="q28">
+      <h2><span class="num">28.</span> Виды коррозии и способы защиты</h2>
+      <div class="simple"><b>Простыми словами:</b> кабель в земле и на воздухе стареет. Металл ржавеет от влаги, кислот и блуждающих токов. Защита — это покрытия, пластиковые оболочки, катодная защита и герметизация.</div>
+
+      <h3 class="sub">Виды коррозии</h3>
+      <ul>
+        <li><b>Химическая</b> — действие кислот, щелочей, солей (грунтовые воды).</li>
+        <li><b>Электрохимическая</b> — гальванические пары, блуждающие токи (электрифицированный транспорт).</li>
+        <li><b>Атмосферная</b> — влага, кислород, загрязнения.</li>
+        <li><b>Почвенная</b> — агрессивность грунта.</li>
+      </ul>
+
+      <h3 class="sub">Способы защиты</h3>
+      <ul>
+        <li>Защитные оболочки (ПЭ, ПВХ), битумные покрытия, цинкование.</li>
+        <li>Катодная защита, протекторные аноды.</li>
+        <li>Изоляция от блуждающих токов, дренаж.</li>
+        <li>Гидрофобное заполнение, герметизация.</li>
+        <li>Выбор трасс с малой агрессивностью грунта.</li>
+      </ul>
+
+      <dl class="terms">
+        <dt>Блуждающие токи</dt><dd>Токи в земле от тяговых подстанций.</dd>
+        <dt>Катодная защита</dt><dd>Подавление коррозии смещением потенциала металла.</dd>
+        <dt>Протектор</dt><dd>Жертвенный анод, разрушающийся вместо кабеля.</dd>
+      </dl>
+      <div class="exam"><b>Что спросят:</b> виды коррозии; чем опасны блуждающие токи; способы защиты; что такое катодная защита.</div>
+    </section>
+
+    <div class="note" style="margin-bottom:80px">
+      <b>Как работать с курсом:</b> прочитайте тему, закройте её и попробуйте пересказать своими словами. Затем откройте тест в отдельном окне и проверьте себя. К каждому вопросу теста есть пояснение — если ошиблись, вернитесь к теме.
+    </div>
+  </main>
+</div>
+
+<button class="btn floating-test" onclick="openTest()">Тест ↗</button>
+
+<script>
+/* ============ ДАННЫЕ ТЕСТА ============ */
+const TEST_BLOCKS = [
+  {
+    title: "Блок 1. Первичные сети и проводные линии (темы 1–4)",
+    questions: [
+      {q:"Что такое первичная сеть связи?",
+       opts:["Совокупность узлов, линий и каналообразующей аппаратуры для организации типовых каналов",
+             "Только телефонные станции",
+             "Только оптические кабели",
+             "Совокупность абонентских терминалов"],
+       a:0, exp:"Первичная сеть — фундамент для вторичных сетей: узлы, линии передачи и аппаратура, создающие типовые каналы и тракты."},
+      {q:"Какой принцип построения характерен для местной первичной сети?",
+       opts:["Радиально-узловой с иерархией узлов","Только кольцевой","Только ячеистый","Только линейный"],
+       a:0, exp:"Местная сеть строится по радиально-узловому принципу: абонентские станции → районные узлы → центральный узел; часто добавляются кольца для резервирования."},
+      {q:"Что обслуживает внутризоновая первичная сеть?",
+       opts:["Местные сети внутри области/края и выход на магистраль","Абонентов одного дома","Только международные линии","Только радиорелейные станции"],
+       a:0, exp:"Внутризоновая сеть — региональный уровень: объединяет местные сети внутри зоны (области, края) и обеспечивает транзит к магистрали."},
+      {q:"Какая топология наиболее характерна для магистральной первичной сети?",
+       opts:["Кольца и двойные кольца с резервированием","Одиночная звезда","Случайная сетка без резерва","Только воздушные линии"],
+       a:0, exp:"Магистраль использует кольца/двойные кольца и резервные трассы; среда — ВОЛС DWDM/OTN."},
+      {q:"Что НЕ является достоинством медных проводных линий?",
+       opts:["Рост затухания с частотой","Простота технологии","Ремонтопригодность","Возможность питания по проводам"],
+       a:0, exp:"Рост затухания с частотой — недостаток меди (скин-эффект, эффект близости, диэлектрические потери)."},
+      {q:"Главный недостаток воздушных линий?",
+       opts:["Подверженность атмосфере и помехам","Невозможность передачи речи","Отсутствие опор","Слишком высокая стоимость"],
+       a:0, exp:"Воздушные линии открыты атмосфере, ветру, гололёду и электромагнитным помехам."},
+      {q:"Что такое кабельная линия?",
+       opts:["Герметизированная конструкция из изолированных проводников/волокон в оболочке","Просто провод на опоре","Радиоканал","Спутниковая линия"],
+       a:0, exp:"Кабель — герметизированная конструкция с изоляцией, оболочкой и защитными покровами."},
+      {q:"По спектру проводные линии делят на…",
+       opts:["Низкочастотные и высокочастотные","Только оптические","Только цифровые","Только аналоговые"],
+       a:0, exp:"По спектру различают низкочастотные (до сотен кГц) и высокочастотные линии (симметричные ВЧ, коаксиальные)."},
+      {q:"Что такое вторичная сеть?",
+       opts:["Сеть, организуемая поверх первичной для конкретного вида услуг","Совокупность кабелей","Только станции","Только абонентские терминалы"],
+       a:0, exp:"Вторичная сеть (телефонная, передачи данных и т.д.) использует каналы первичной сети для предоставления услуг."},
+      {q:"Где преимущественно применяются медные линии сегодня?",
+       opts:["Абонентский доступ и короткие соединительные линии","Магистрали страны","Подводные переходы","Спутниковые каналы"],
+       a:0, exp:"Медь осталась в основном на абонентском доступе (xDSL, телефония) и коротких соединительных линиях; магистрали — оптика."},
+      {q:"Зачем в сетях применяют резервирование?",
+       opts:["Повышение надёжности и обход повреждений","Снижение стоимости","Уменьшение числа абонентов","Отказ от узлов"],
+       a:0, exp:"Резервирование (кольца, обходные трассы) позволяет сохранить связь при обрыве или отказе оборудования."},
+      {q:"Что означает иерархия первичной сети?",
+       opts:["Деление на местный, зоновый и магистральный уровни","Деление по цвету кабеля","Деление по длине волны","Деление по числу пар"],
+       a:0, exp:"Первичная сеть иерархична: местная → внутризоновая → магистральная; каждый уровень решает свои задачи."}
+    ]
+  },
+  {
+    title: "Блок 2. Кабели связи (темы 5–7)",
+    questions: [
+      {q:"Симметричный кабель — это…",
+       opts:["Кабель с одинаковыми изолированными проводниками, образующими пары","Кабель с центральной жилой и экраном","Только оптическое волокно","Кабель без изоляции"],
+       a:0, exp:"Симметричная пара — два одинаковых изолированных проводника; токи в них направлены навстречу, что помогает компенсировать помехи."},
+      {q:"Что означает «Т» в маркировке ТПП?",
+       opts:["Телефонный","Телевизионный","Транзитный","Трубчатый"],
+       a:0, exp:"ТПП — телефонный кабель с полиэтиленовой изоляцией и полиэтиленовой оболочкой."},
+      {q:"Зачем пары скручивают с разным шагом?",
+       opts:["Для уменьшения взаимных влияний","Для увеличения диаметра","Для снижения стоимости","Для повышения прочности"],
+       a:0, exp:"Разный шаг скрутки делает наводки несинфазными и компенсирует их, снижая взаимные влияния между парами."},
+      {q:"Коаксиальный кабель — это…",
+       opts:["Кабель с центральным проводником и соосным внешним экраном","Кабель из двух скрученных пар","Только оптоволокно","Плоский кабель"],
+       a:0, exp:"Коаксиал: внутренняя жила, диэлектрик и внешний проводник-экран; поле локализовано внутри."},
+      {q:"Что означает «КМ» в маркировке?",
+       opts:["Коаксиальный магистральный","Кабель медный","Кабель многомодовый","Коаксиальный малогабаритный"],
+       a:0, exp:"КМ — коаксиальный магистральный кабель (например, КМ-4 — четыре трубки)."},
+      {q:"Достоинство коаксиального кабеля?",
+       opts:["Широкая полоса и малые излучения","Простота изготовления","Отсутствие экрана","Работа только на НЧ"],
+       a:0, exp:"Внешний проводник-экран локализует поле: кабель почти не излучает и слабо воспринимает помехи, а полоса широкая."},
+      {q:"Оптический кабель содержит…",
+       opts:["Оптические волокна в защитной оболочке","Медные пары","Коаксиальные трубки","Только силовые жилы"],
+       a:0, exp:"ОК — это волокна в модулях/трубках, силовой элемент, оболочка и защитные покровы."},
+      {q:"Что означает «ОК-М»?",
+       opts:["Оптический кабель магистральный","Оптический кабель медный","Оптический кабель многомодовый","Оптический кабель малогабаритный"],
+       a:0, exp:"ОК-М — оптический кабель магистрального назначения; далее указывают число модулей и волокон."},
+      {q:"Главное достоинство оптики?",
+       opts:["Огромная полоса и невосприимчивость к ЭМП","Низкая цена","Простота сварки","Наличие питания по волокну"],
+       a:0, exp:"Оптика даёт терабитные полосы, малое затухание и не боится электромагнитных помех; питание по волокну передать нельзя."},
+      {q:"Недостаток оптики?",
+       opts:["Сложность монтажа и необходимость точной юстировки","Отсутствие полосы","Сильное излучение","Невозможность передачи на большие расстояния"],
+       a:0, exp:"Оптику сложно сваривать и юстировать, она чувствительна к изгибам; зато дальность и полоса огромны."},
+      {q:"Что находится в центре конструкции ОК?",
+       opts:["Силовой элемент и модули с волокнами","Медная жила","Коаксиальная трубка","Воздух"],
+       a:0, exp:"В центре — силовой элемент (стеклопластик/трос), вокруг — модули с волокнами, затем оболочка и броня."},
+      {q:"Где применяются оптические кабели?",
+       opts:["Магистрали, зоновые и городские сети","Только абонентские розетки","Только подводные лодки","Только бытовая техника"],
+       a:0, exp:"Оптика — основа магистральных, зоновых и городских сетей; всё шире применяется и на абонентском доступе (PON)."}
+    ]
+  },
+  {
+    title: "Блок 3. Электромагнитные процессы и параметры (темы 8–12)",
+    questions: [
+      {q:"Эффект близости — это…",
+       opts:["Перераспределение тока из-за магнитного поля соседнего проводника","Нагрев проводника","Излучение антенны","Отражение от нагрузки"],
+       a:0, exp:"Вихревые токи от магнитного поля соседнего провода вытесняют основной ток к ближней/дальней стороне, увеличивая активное сопротивление."},
+      {q:"Скин-эффект — это…",
+       opts:["Вытеснение тока к поверхности проводника","Скрутка проводов","Поляризация диэлектрика","Отражение волны"],
+       a:0, exp:"На высокой частоте ток сосредоточен в тонком поверхностном слое; глубина проникновения δ падает с ростом частоты."},
+      {q:"Как глубина проникновения зависит от частоты?",
+       opts:["Уменьшается с ростом частоты","Растёт с частотой","Не зависит","Сначала растёт, потом падает"],
+       a:0, exp:"δ = √(2/(ωμσ)); с ростом ω глубина проникновения уменьшается."},
+      {q:"Поляризация диэлектрика — это…",
+       opts:["Смещение связанных зарядов под действием поля","Нагрев проводника","Излучение света","Скрутка пар"],
+       a:0, exp:"Под действием поля диполи/ионы смещаются; на ВЧ поляризация запаздывает и возникают диэлектрические потери."},
+      {q:"tg δ характеризует…",
+       opts:["Диэлектрические потери","Диаметр жилы","Число пар","Скорость света"],
+       a:0, exp:"Тангенс угла потерь — мера энергии, теряемой в диэлектрике при поляризации; G = ωC·tg δ."},
+      {q:"Первичные параметры линии — это…",
+       opts:["R, L, C, G","Zв и γ","Только R","Только C"],
+       a:0, exp:"Первичные параметры: активное сопротивление R, индуктивность L, ёмкость C, проводимость изоляции G."},
+      {q:"Как активное сопротивление R зависит от частоты?",
+       opts:["Растёт примерно как √f","Падает как 1/f","Не зависит","Растёт линейно"],
+       a:0, exp:"Из-за скин-эффекта и эффекта близости R растёт пропорционально √f."},
+      {q:"Индуктивность L определяется…",
+       opts:["Магнитным полем вокруг проводников","Электрическим полем","Потерями в диэлектрике","Температурой"],
+       a:0, exp:"L связана с магнитным полем, создаваемым токами проводников; зависит от геометрии и расстояния между проводами."},
+      {q:"Ёмкость C определяется…",
+       opts:["Электрическим полем между проводниками","Магнитным полем","Сопротивлением жилы","Длиной волны"],
+       a:0, exp:"C определяется электрическим полем между проводниками и диэлектрической проницаемостью изоляции."},
+      {q:"Проводимость изоляции G связана с…",
+       opts:["Утечками и диэлектрическими потерями","Индуктивностью","Диаметром","Скруткой"],
+       a:0, exp:"G учитывает токи утечки через изоляцию и потери на поляризацию; G = ωC·tg δ."},
+      {q:"Вторичные параметры — это…",
+       opts:["Zв и γ (α, β)","R и L","C и G","Только R"],
+       a:0, exp:"Вторичные параметры: волновое сопротивление Zв и коэффициент распространения γ = α + jβ."},
+      {q:"Что такое волновое сопротивление Zв?",
+       opts:["Отношение напряжения к току бегущей волны","Сопротивление изоляции","Ёмкость на км","Индуктивность на км"],
+       a:0, exp:"Zв = U/I для бегущей волны; при согласовании нагрузки отражений нет."}
+    ]
+  },
+  {
+    title: "Блок 4. Оптические волокна (темы 13–24)",
+    questions: [
+      {q:"Какая мода является фундаментальной в оптическом волокне?",
+       opts:["HE₁₁","TE₀₁","TM₀₁","EH₁₁"],
+       a:0, exp:"HE₁₁ не имеет отсечки и распространяется при любых условиях; в одномодовом режиме остаётся только она."},
+      {q:"Какой стандарт описывает многомодовое градиентное волокно 50/125 мкм?",
+       opts:["G.651","G.652","G.653","G.655"],
+       a:0, exp:"G.651 — многомодовое градиентное 50/125; применяется в локальных сетях и на коротких линиях."},
+      {q:"Какой стандарт описывает стандартное одномодовое волокно?",
+       opts:["G.652","G.651","G.654","G.657"],
+       a:0, exp:"G.652 — стандартное одномодовое волокно 9/125 с окнами 1310/1550 нм."},
+      {q:"Числовая апертура NA равна…",
+       opts:["sin θ_max = √(n₁²−n₂²)","n₁+n₂","λ/2","V/2"],
+       a:0, exp:"NA = sin θ_max = √(n₁²−n₂²) ≈ n₁√(2Δ); она задаёт предельный угол ввода света."},
+      {q:"Одномодовый режим имеет место при…",
+       opts:["V < 2,405","V > 10","V = 5","V = 3"],
+       a:0, exp:"При V < 2,405 распространяется только HE₁₁; выше — появляются высшие моды."},
+      {q:"Критическая длина волны — это…",
+       opts:["Длина волны, при которой мода отсекается","Длина кабеля","Диаметр сердцевины","Период решётки"],
+       a:0, exp:"λ_c — граница, ниже которой мода перестаёт распространяться; для волокна это граница одномодовости."},
+      {q:"Какие волны распространяются в волокне?",
+       opts:["Гибридные HE и EH","Только TEM","Только TE","Только плоские"],
+       a:0, exp:"В круглом диэлектрическом световоде распространяются гибридные HE/EH (а также TE/TM при особых условиях)."},
+      {q:"Рэлеевское рассеяние зависит от λ как…",
+       opts:["1/λ⁴","λ","λ²","Не зависит"],
+       a:0, exp:"α_р ~ 1/λ⁴ — поэтому на 1550 нм рассеяние существенно меньше, чем на 850 нм."},
+      {q:"Собственное ИК-поглощение растёт…",
+       opts:["С ростом длины волны","С уменьшением длины волны","Не зависит","Только на 850 нм"],
+       a:0, exp:"Колебания решётки кварца дают рост поглощения в ИК-области (после ~1,6 мкм)."},
+      {q:"Пик 1380 нм вызван…",
+       opts:["Группами OH⁻","Рэлеевским рассеянием","Межмодовой дисперсией","Скин-эффектом"],
+       a:0, exp:"Гидроксильные группы OH⁻ дают резонансное поглощение около 1380 нм; современные волокна позволяют его подавить."},
+      {q:"Третье окно прозрачности — это…",
+       opts:["1550 нм","850 нм","1310 нм","1380 нм"],
+       a:0, exp:"1550 нм — минимум затухания; 1310 нм — второе окно (минимум дисперсии); 850 нм — первое."},
+      {q:"Межмодовая дисперсия свойственна…",
+       opts:["Многомодовым волокнам","Только одномодовым","Только коаксиалу","Только воздушным линиям"],
+       a:0, exp:"Разные моды проходят разные пути и приходят с разной задержкой; в одномодовом волокне остаётся одна мода."},
+      {q:"Хроматическая дисперсия обусловлена…",
+       opts:["Зависимостью скорости от длины волны","Разными модами","Двулучепреломлением","Потерями"],
+       a:0, exp:"CD = материальная + волноводная + профильная; возникает из-за конечного спектра источника и зависимости n(λ)."},
+      {q:"PMD — это…",
+       opts:["Разность задержек двух поляризаций","Межмодовая дисперсия","Затухание","Числовая апертура"],
+       a:0, exp:"Поляризационная модовая дисперсия — дифференциальная задержка между двумя ортогональными поляризациями HE₁₁; растёт как √L."},
+      {q:"Коэффициент широкополосности — это…",
+       opts:["Произведение полосы на длину","Отношение сигнал/шум","Затухание на км","Диаметр волокна"],
+       a:0, exp:"B·L (МГц·км) показывает, какую полосу можно получить на данной длине; ограничивается дисперсией."}
+    ]
+  },
+  {
+    title: "Блок 5. Влияния, защита и коррозия (темы 25–28)",
+    questions: [
+      {q:"Взаимное влияние — это…",
+       opts:["Наведение сигнала из одной цепи в другую","Нагрев кабеля","Отражение от нагрузки","Потеря питания"],
+       a:0, exp:"Сигнал влияющей цепи через ёмкостную и индуктивную связь наводится в соседней цепи."},
+      {q:"NEXT — это…",
+       opts:["Переходное затухание на ближнем конце","На дальнем конце","Затухание кабеля","Дисперсия"],
+       a:0, exp:"NEXT (Near-End Crosstalk) — переходное затухание на ближнем конце; FEXT — на дальнем."},
+      {q:"Что уменьшает взаимные влияния?",
+       opts:["Скрутка с разным шагом, экранирование, симметрирование","Увеличение связи между цепями","Удаление экрана","Уменьшение расстояния между цепями"],
+       a:0, exp:"Нужно уменьшать связь (экран, расстояние) и делать её симметричной (скрутка, симметрирование, транспозиция)."},
+      {q:"Опасные влияния — это…",
+       opts:["Влияния, способные повредить аппаратуру или угрожать жизни","Только шум","Только радиопомехи","Только старение"],
+       a:0, exp:"Опасные влияния создают высокие напряжения/токи; мешающие — ухудшают качество передачи."},
+      {q:"Главный источник опасных влияний?",
+       opts:["ЛЭП и электрифицированный транспорт","Оптоволокно","Пластик","Светодиод"],
+       a:0, exp:"ЛЭП и тяговые сети дают мощные электромагнитные поля и блуждающие токи."},
+      {q:"Защита от грозовых перенапряжений?",
+       opts:["Разрядники и ОПН","Скрутка","Увеличение ёмкости","Удаление заземления"],
+       a:0, exp:"Разрядники и ограничители перенапряжений (ОПН) сбрасывают импульс на землю; экраны и заземление дополняют защиту."},
+      {q:"Виды коррозии?",
+       opts:["Химическая, электрохимическая, атмосферная, почвенная","Только механическая","Только тепловая","Только радиационная"],
+       a:0, exp:"Различают химическую, электрохимическую (в т.ч. блуждающие токи), атмосферную и почвенную коррозию."},
+      {q:"Блуждающие токи вызывают…",
+       opts:["Электрохимическую коррозию","Атмосферную","Механическую","Радиационную"],
+       a:0, exp:"Токи от электрифицированного транспорта протекают в земле и оболочках, вызывая электрохимическое разрушение металла."},
+      {q:"Катодная защита — это…",
+       opts:["Подавление коррозии электрическим потенциалом","Покраска","Скрутка","Экранирование"],
+       a:0, exp:"Катодная защита смещает потенциал металла так, чтобы он стал катодом и не разрушался; применяют протекторы и внешний источник."},
+      {q:"Экранирование и заземление нужны для…",
+       opts:["Снижения влияний и защиты от перенапряжений","Увеличения затухания","Уменьшения полосы","Роста ёмкости"],
+       a:0, exp:"Экран замыкает наводки на землю, снижая влияние; заземление обеспечивает стекание токов и защиту от перенапряжений."}
+    ]
+  }
+];
+
+/* ============ ОТКРЫТИЕ ТЕСТА В НОВОМ ОКНЕ ============ */
+function openTest(){
+  const w = window.open('', '_blank');
+  if(!w){ alert('Разрешите всплывающие окна для этого сайта, чтобы открыть тест.'); return; }
+
+  let qIndex = 0;
+  let blocksHtml = '';
+
+  TEST_BLOCKS.forEach((block, bi) => {
+    blocksHtml += '<div class="block">';
+    blocksHtml += '<h2>' + block.title + '</h2>';
+    block.questions.forEach((q) => {
+      qIndex++;
+      blocksHtml += '<div class="q" data-a="' + q.a + '" data-id="' + qIndex + '">';
+      blocksHtml += '<p class="qtext">' + qIndex + '. ' + q.q + '</p>';
+      q.opts.forEach((opt, oi) => {
+        blocksHtml += '<label class="opt"><input type="radio" name="qq' + qIndex + '" value="' + oi + '"> ' + opt + '</label>';
+      });
+      blocksHtml += '<div class="exp"><b>Пояснение:</b> ' + q.exp + '</div>';
+      blocksHtml += '</div>';
+    });
+    blocksHtml += '<div class="block-actions"><button onclick="checkBlock(this)">Проверить блок</button>';
+    blocksHtml += '<span class="score"></span></div>';
+    blocksHtml += '</div>';
+  });
+
+  const html = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: первичные сети и направляющие системы</title>
+<style>
+  :root{--bg:#0b1220;--panel:#141d2e;--panel2:#1b2740;--text:#e6edf7;--muted:#93a4bd;
+        --accent:#38bdf8;--accent2:#a78bfa;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--border:#2a3a55}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.6}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,18,32,.96);
+         border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.1rem}
+  header .hint{color:var(--muted);font-size:.85rem}
+  main{max-width:1000px;margin:0 auto;padding:22px 22px 100px}
+  .block{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px 26px;margin-bottom:26px}
+  .block h2{color:var(--accent2);font-size:1.15rem;margin:0 0 14px;border-bottom:1px solid var(--border);padding-bottom:10px}
+  .q{padding:12px 0;border-bottom:1px dashed var(--border)}
+  .q:last-of-type{border-bottom:none}
+  .qtext{font-weight:600;margin:0 0 8px}
+  .opt{display:block;margin:5px 0;padding:7px 11px;border-radius:9px;cursor:pointer;
+       border:1px solid transparent;transition:.15s}
+  .opt:hover{background:var(--panel2)}
+  .opt input{margin-right:9px}
+  .opt.right{border-color:var(--ok);background:rgba(34,197,94,.12)}
+  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.12)}
+  .exp{display:none;margin-top:9px;padding:9px 13px;border-radius:9px;font-size:.9rem;
+       background:#070d18;border-left:3px solid var(--accent)}
+  .exp.show{display:block}
+  .block-actions{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+  button{background:var(--accent);color:#06202e;border:none;padding:10px 18px;border-radius:10px;
+         font-weight:800;cursor:pointer;font-family:inherit;font-size:.92rem}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  .score{font-weight:800;color:var(--accent)}
+  .score.good{color:var(--ok)}
+  .score.mid{color:var(--warn)}
+  .score.bad{color:var(--bad)}
+  .note{background:rgba(56,189,248,.08);border-left:4px solid var(--accent);
+        padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--text)}
+  .topbar-btns{display:flex;gap:10px;margin-left:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Тест: первичные сети и направляющие системы</h1>
+  <span class="hint">61 вопрос · 5 блоков · пояснения к каждому ответу</span>
+  <div class="topbar-btns">
+    <button class="ghost" onclick="window.print()">Печать</button>
+    <button onclick="checkAll()">Проверить всё</button>
+  </div>
+</header>
+<main>
+  <div class="note">Выберите ответ в каждом вопросе и нажмите «Проверить блок» (или «Проверить всё»). Правильные ответы подсветятся зелёным, ошибочные — красным, под вопросом появится пояснение. В конце блока показывается результат.</div>
+  ${blocksHtml}
+  <div class="note">Если ответ неверный — вернитесь к соответствующей теме на основном сайте и перечитайте её. Пояснение под вопросом подскажет, что именно вы упустили.</div>
+</main>
+<script>
+function checkBlock(btn){
+  const block = btn.closest('.block');
+  let total = 0, correct = 0;
+  block.querySelectorAll('.q').forEach(q => {
+    total++;
+    const ans = parseInt(q.dataset.a, 10);
+    const selected = q.querySelector('input[type=radio]:checked');
+    const exp = q.querySelector('.exp');
+    q.querySelectorAll('.opt').forEach(o => o.classList.remove('right','wrong'));
+    exp.classList.add('show');
+    // подсветить правильный
+    const rightOpt = q.querySelector('input[value="' + ans + '"]').closest('.opt');
+    rightOpt.classList.add('right');
+    if(selected){
+      const val = parseInt(selected.value, 10);
+      if(val === ans){ correct++; }
+      else { selected.closest('.opt').classList.add('wrong'); }
+    } else {
+      exp.innerHTML = '<b class="bad">Ответ не выбран.</b> ' + exp.innerHTML;
+    }
+  });
+  const score = block.querySelector('.score');
+  const pct = Math.round(correct/total*100);
+  score.textContent = 'Результат: ' + correct + ' из ' + total + ' (' + pct + '%)';
+  score.className = 'score ' + (pct === 100 ? 'good' : (pct >= 70 ? 'mid' : 'bad'));
+}
+function checkAll(){
+  document.querySelectorAll('.block').forEach(block => {
+    let total = 0, correct = 0;
+    block.querySelectorAll('.q').forEach(q => {
+      total++;
+      const ans = parseInt(q.dataset.a, 10);
+      const selected = q.querySelector('input[type=radio]:checked');
+      const exp = q.querySelector('.exp');
+      q.querySelectorAll('.opt').forEach(o => o.classList.remove('right','wrong'));
+      exp.classList.add('show');
+      const rightOpt = q.querySelector('input[value="' + ans + '"]').closest('.opt');
+      rightOpt.classList.add('right');
+      if(selected){
+        const val = parseInt(selected.value, 10);
+        if(val === ans){ correct++; }
+        else { selected.closest('.opt').classList.add('wrong'); }
+      } else {
+        if(!exp.dataset.warned){
+          exp.dataset.warned = '1';
+          exp.innerHTML = '<b class="bad">Ответ не выбран.</b> ' + exp.innerHTML;
+        }
+      }
+    });
+    const score = block.querySelector('.score');
+    const pct = Math.round(correct/total*100);
+    score.textContent = 'Результат: ' + correct + ' из ' + total + ' (' + pct + '%)';
+    score.className = 'score ' + (pct === 100 ? 'good' : (pct >= 70 ? 'mid' : 'bad'));
+  });
+}
+<\/script>
+</body>
+</html>`;
+
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+}
+
+/* ============ ПОДСВЕТКА АКТИВНОГО ПУНКТА МЕНЮ ============ */
+const sidebarLinks = document.querySelectorAll('#sidebar a[href^="#q"]');
+const topicSections = [...sidebarLinks].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if('IntersectionObserver' in window){
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        sidebarLinks.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector('#sidebar a[href="#' + e.target.id + '"]');
+        if(link) link.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-15% 0px -70% 0px'});
+  topicSections.forEach(s => obs.observe(s));
+}
+</script>
+</body>
+</html>
